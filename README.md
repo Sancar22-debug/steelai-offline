@@ -10,14 +10,17 @@ Pre-loaded with your **Steel Structures Design (GB 50017-2017)** course pack —
 
 ---
 
-## Hardware Sizing (iPhone 12 Pro & Swipterm)
+## Hardware Auto-Sizing (iPhone 13 4 GB → 6 GB/8 GB Pro)
 
-| Target Device | Swipterm VM RAM | Recommended Profile | Local Model | Peak RAM |
+`./setup.sh` **automatically reads your Swipterm VM RAM** and chooses the safest compile jobs (`-j1` on 4 GB iPhone 13, `-j2` on 6 GB iPhones) and model size so it never OOMs:
+
+| Target Device | Swipterm VM RAM | Auto Profile | Local Model | Peak RAM |
 | :--- | :--- | :--- | :--- | :--- |
-| **iPhone 12 Pro** (A14, 6 GB RAM) | **3.0 GiB (0 swap)** | **`balanced` (default)** | `Qwen2.5-1.5B-Instruct` (Q4_K_M, ~1.05 GB) | **~1.4 GB** |
-| Older / Tight RAM | ≤ 2.5 GiB | `lite` | `Qwen2.5-0.5B-Instruct` (Q4_K_M, ~400 MB) | **~0.65 GB** |
-| Newer iPhone (8 GB+ RAM) / Laptop | ≥ 4.0 GiB | `pro` | `Qwen2.5-3B-Instruct` (Q4_K_M, ~1.95 GB) | **~2.4 GB** |
-| Diagram / Handwriting Mode | 3.0 GiB | `--vision` | `SmolVLM-500M-Instruct` (Q8_0 + mmproj) | **~0.95 GB** |
+| **iPhone 13 (standard, A15, 4 GB RAM)** | **~1.8–2.5 GiB (0 swap)** | **`compact`** | `Qwen2.5-1.5B-Instruct` (`Q3_K_M`, ~840 MB) | **~1.05 GB** |
+| Tight VM / iPhone 13 if VM < 1.8 GB | `< 1.8 GiB` | **`lite`** | `Qwen2.5-0.5B-Instruct` (`Q4_K_M`, ~400 MB) | **~0.58 GB** |
+| **iPhone 12 Pro / 13 Pro / 14 (6 GB RAM)** | **~2.6–3.7 GiB (0 swap)** | **`balanced`** | `Qwen2.5-1.5B-Instruct` (`Q4_K_M`, ~1.05 GB) | **~1.40 GB** |
+| **Stronger iPhone (8 GB+ RAM) / Laptop** | `≥ 3.8 GiB` | **`pro`** | `Qwen2.5-3B-Instruct` (`Q4_K_M`, ~1.95 GB) | **~2.40 GB** |
+| Diagram / Handwriting Mode | `≥ 2.0 GiB` | `--vision` | `SmolVLM-500M-Instruct` (`Q8_0` + mmproj) | **~0.90 GB** |
 
 > **Why zero pip wheels?** Swipterm runs **Python 3.15**, where compiled wheels (`llama-cpp-python`, `onnxruntime`, `numpy`) frequently break. This project uses **100% Python standard library** + native `dnf` packages (`tesseract`, `poppler-utils`) + locally compiled `llama-server` (`-j2` RAM-safe build).
 

@@ -33,36 +33,43 @@ IPHONE_EXTRA_DIRS = [
     Path("/home/iphone/files/inbox"),
 ]
 
-# Model profiles tuned around iPhone 12 Pro (6 GB device / 3.0 GiB Swipterm VM, 0 swap)
+# Model profiles auto-tuned across iPhones (4 GB iPhone 13 -> 6 GB Pro -> 8 GB+ Pro/Laptop)
 MODEL_PROFILES: dict[str, dict[str, Any]] = {
     "lite": {
         "name": "Qwen2.5-0.5B-Instruct (Q4_K_M)",
         "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
-        "ram_mb": 650,
-        "ctx_size": 3072,
-        "notes": "Ultra-fast, lowest RAM (~0.65 GB). Ideal for tight RAM or quick translation.",
+        "ram_mb": 580,
+        "ctx_size": 2048,
+        "notes": "Ultra-safe (~0.58 GB RAM). For tight Swipterm VMs (<1.8 GB) or instant replies.",
+    },
+    "compact": {
+        "name": "Qwen2.5-1.5B-Instruct (Q3_K_M)",
+        "file": "qwen2.5-1.5b-instruct-q3_k_m.gguf",
+        "ram_mb": 1050,
+        "ctx_size": 2048,
+        "notes": "Tuned for standard iPhone 13 (4 GB device RAM / ~2.0 GB Swipterm VM, A15 Bionic).",
     },
     "balanced": {
         "name": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
         "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
         "ram_mb": 1400,
         "ctx_size": 3072,
-        "notes": "Default for iPhone 12 Pro Swipterm (3 GB VM, 0 swap). Strong EN+RU + math.",
+        "notes": "Tuned for 6 GB iPhones (iPhone 12 Pro / 13 Pro / 14, ~3.0 GB Swipterm VM).",
     },
     "pro": {
         "name": "Qwen2.5-3B-Instruct (Q4_K_M)",
         "file": "qwen2.5-3b-instruct-q4_k_m.gguf",
         "ram_mb": 2400,
         "ctx_size": 3072,
-        "notes": "For stronger iPhones (8 GB+ RAM / >=4 GB VM) or laptops. Best reasoning & RU.",
+        "notes": "For stronger iPhones (8 GB+ RAM / >=4 GB VM) or laptops. Best math & RU.",
     },
     "vision": {
         "name": "SmolVLM-500M-Instruct (Q8_0 Vision)",
         "file": "SmolVLM-500M-Instruct-Q8_0.gguf",
         "mmproj": "mmproj-SmolVLM-500M-Instruct-Q8_0.gguf",
-        "ram_mb": 950,
+        "ram_mb": 900,
         "ctx_size": 2048,
-        "notes": "Direct image/diagram/handwriting understanding inside 3 GB VM RAM.",
+        "notes": "Direct image/diagram/handwriting understanding (~0.9 GB RAM).",
     },
 }
 
@@ -98,9 +105,11 @@ def get_memory_info() -> dict[str, Any]:
     avail_mb = round(info.get("MemAvailable", info.get("MemFree", 0)) / 1024)
     swap_mb = round(info.get("SwapTotal", 0) / 1024)
 
-    if total_mb and total_mb <= 2200:
+    if total_mb and total_mb < 1800:
         recommended = "lite"
-    elif total_mb and total_mb <= 3800:
+    elif total_mb and total_mb < 2600:
+        recommended = "compact"
+    elif total_mb and total_mb < 3800:
         recommended = "balanced"
     else:
         recommended = "pro"

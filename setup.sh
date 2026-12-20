@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# SteelAI Offline — One-Command Setup for iPhone Swipterm (Fedora 45 ARM64, 3 GB RAM, 0 swap)
+# SteelAI Offline — One-Command Setup for iPhone Swipterm (iPhone 13 4 GB -> 6 GB/8 GB Pro)
 # Usage:
-#   ./setup.sh                    # Default balanced profile (Qwen2.5-1.5B, iPhone 12 Pro safe)
-#   ./setup.sh --profile lite     # Ultra-light Qwen2.5-0.5B (~400 MB)
-#   ./setup.sh --profile pro      # Larger Qwen2.5-3B (~1.95 GB, for >=4 GB VM RAM)
-#   ./setup.sh --vision           # Also download SmolVLM-500M for direct diagram/handwriting reading
+#   ./setup.sh                      # Auto-detects VM RAM (iPhone 13 -> compact/lite, 6 GB Pro -> balanced)
+#   ./setup.sh --profile lite       # Ultra-safe Qwen2.5-0.5B Q4_K_M (~400 MB, <1.8 GB VM)
+#   ./setup.sh --profile compact    # iPhone 13 (4 GB RAM) Qwen2.5-1.5B Q3_K_M (~840 MB, ~1.05 GB RAM)
+#   ./setup.sh --profile balanced   # 6 GB iPhone (12/13 Pro) Qwen2.5-1.5B Q4_K_M (~1.05 GB, ~1.4 GB RAM)
+#   ./setup.sh --profile pro        # 8 GB+ iPhone / Laptop Qwen2.5-3B Q4_K_M (~1.95 GB)
+#   ./setup.sh --vision             # Also download SmolVLM-500M for diagrams/handwriting
 #   HF_ENDPOINT=https://hf-mirror.com ./setup.sh   # Optional Hugging Face mirror
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-PROFILE="balanced"
+PROFILE="auto"
 WITH_VISION=0
 SKIP_DEPS=0
 SKIP_BUILD=0
@@ -52,9 +54,21 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-MEM_TOTAL_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 3072000)
+MEM_TOTAL_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 2048000)
 MEM_TOTAL_MB=$((MEM_TOTAL_KB / 1024))
 CPU_CORES=$(nproc 2>/dev/null || echo 4)
+
+if [[ "$PROFILE" == "auto" ]]; then
+  if [[ "$MEM_TOTAL_MB" -lt 1800 ]]; then
+    PROFILE="lite"
+  elif [[ "$MEM_TOTAL_MB" -lt 2600 ]]; then
+    PROFILE="compact"
+  elif [[ "$MEM_TOTAL_MB" -lt 3800 ]]; then
+    PROFILE="balanced"
+  else
+    PROFILE="pro"
+  fi
+fi
 
 echo "============================================================"
 echo "  SteelAI Offline Setup (iPhone Swipterm / Linux)"
@@ -64,8 +78,10 @@ echo "============================================================"
 
 if [[ "$PROFILE" == "pro" && "$MEM_TOTAL_MB" -lt 3800 ]]; then
   echo "[!] WARNING: Your VM has ${MEM_TOTAL_MB} MB RAM (<3.8 GB)."
-  echo "    Qwen2.5-3B ('pro') may OOM on a 3 GB / 0-swap Swipterm VM."
-  echo "    Recommended for iPhone 12 Pro Swipterm: --profile balanced (Qwen2.5-1.5B)."
+  echo "    Qwen2.5-3B ('pro') may OOM on a 0-swap Swipterm VM."
+elif [[ "$PROFILE" == "balanced" && "$MEM_TOTAL_MB" -lt 2500 ]]; then
+  echo "[!] WARNING: Your VM has ${MEM_TOTAL_MB} MB RAM (typical 4 GB iPhone 13)."
+  echo "    Recommended for 4 GB iPhone 13: --profile compact (Q3_K_M) or --profile lite (0.5B)."
 fi
 
 # 1. Install native OS dependencies (zero fragile pip binary wheels!)
@@ -129,8 +145,10 @@ if [[ "$SKIP_BUILD" -eq 0 ]]; then
     echo "    llama.cpp directory already exists; keeping current checkout."
   fi
 
-  # Critical for 3 GB 0-swap iPhone Swipterm VM: limit parallel g++ jobs to 2 so compile never OOMs!
-  if [[ "$MEM_TOTAL_MB" -lt 4500 ]]; then
+  # Critical for 0-swap iPhone Swipterm VMs: -j1 on 4 GB iPhone 13 (<2.6 GB VM), -j2 on 6 GB iPhone
+  if [[ "$MEM_TOTAL_MB" -lt 2600 ]]; then
+    BUILD_JOBS=1
+  elif [[ "$MEM_TOTAL_MB" -lt 4500 ]]; then
     BUILD_JOBS=2
   else
     BUILD_JOBS=$((CPU_CORES > 4 ? 4 : CPU_CORES))
@@ -177,6 +195,11 @@ if [[ "$SKIP_MODEL" -eq 0 ]]; then
         "${HF_BASE}/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf" \
         "$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
       ;;
+    compact)
+      download_file \
+        "${HF_BASE}/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q3_k_m.gguf" \
+        "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf"
+      ;;
     balanced)
       download_file \
         "${HF_BASE}/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf" \
@@ -188,7 +211,7 @@ if [[ "$SKIP_MODEL" -eq 0 ]]; then
         "$ROOT_DIR/models/qwen2.5-3b-instruct-q4_k_m.gguf"
       ;;
     *)
-      echo "[ERROR] Invalid profile: $PROFILE (use lite, balanced, or pro)"
+      echo "[ERROR] Invalid profile: $PROFILE (use auto, lite, compact, balanced, or pro)"
       exit 1
       ;;
   esac

@@ -110,19 +110,23 @@ def build_messages(
         {"role": "system", "content": build_system_prompt(answer_lang, task_mode)}
     ]
 
-    # Keep only the last 4 chat turns so RAM/KV-cache stays tiny on 3 GB Swipterm VM
-    for turn in (history or [])[-4:]:
+    # Adapt context budget cleanly for 2048-token (4 GB iPhone 13) vs 3072-token (6 GB+ iPhone)
+    ctx_tokens = int(config.os.environ.get("LOCALAI_CTX_SIZE", "3072") or "3072")
+    max_history = 2 if ctx_tokens <= 2048 else 4
+    ctx_char_budget = 1450 if ctx_tokens <= 2048 else 2200
+
+    for turn in (history or [])[-max_history:]:
         role = turn.get("role", "")
         content = str(turn.get("content", "")).strip()
         if role in {"user", "assistant"} and content:
-            messages.append({"role": role, "content": content[:900]})
+            messages.append({"role": role, "content": content[:750]})
 
-    # Build compact RAG context block (capped to ~2200 chars to protect 3072-token ctx)
+    # Build compact RAG context block
     ctx_parts: list[str] = []
     total_ctx = 0
     for idx, src in enumerate(sources[:4], start=1):
         snippet = src["content"].strip()
-        remaining = 2200 - total_ctx
+        remaining = ctx_char_budget - total_ctx
         if remaining < 120:
             break
         if len(snippet) > remaining:

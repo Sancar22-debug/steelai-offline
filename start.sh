@@ -3,9 +3,11 @@ set -euo pipefail
 
 # SteelAI Offline — Launch local llama-server + Safari Web UI
 # Usage:
-#   ./start.sh                    # Auto-selects installed model (default: balanced Qwen2.5-1.5B)
-#   ./start.sh --profile lite     # Force Qwen2.5-0.5B
-#   ./start.sh --profile pro      # Force Qwen2.5-3B (>=4 GB VM RAM)
+#   ./start.sh                    # Auto-selects installed model (compact/lite/balanced/pro)
+#   ./start.sh --profile lite     # Force Qwen2.5-0.5B Q4_K_M (~0.58 GB RAM)
+#   ./start.sh --profile compact  # Force Qwen2.5-1.5B Q3_K_M (~1.05 GB RAM, iPhone 13 4 GB)
+#   ./start.sh --profile balanced # Force Qwen2.5-1.5B Q4_K_M (~1.40 GB RAM, 6 GB iPhone)
+#   ./start.sh --profile pro      # Force Qwen2.5-3B Q4_K_M (>=4 GB VM RAM)
 #   ./start.sh --vision           # Launch SmolVLM-500M Vision mode (diagrams/handwriting)
 #   ./start.sh --rag-only         # Launch Web UI + OCR + Instant Search without LLM
 #   ./start.sh --port 8080        # Custom Safari port
@@ -62,16 +64,30 @@ CPU_CORES=$(nproc 2>/dev/null || echo 4)
 THREADS=$((CPU_CORES > 4 ? 4 : CPU_CORES))
 [[ "$THREADS" -lt 2 ]] && THREADS=2
 
-# Auto-pick downloaded model if --profile was not explicitly specified
+# Auto-pick downloaded model safely based on available VM RAM
 if [[ "$VISION_MODE" -eq 0 && -z "$PROFILE" ]]; then
-  if [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ]]; then
-    PROFILE="balanced"
-  elif [[ -f "$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]]; then
-    PROFILE="lite"
-  elif [[ -f "$ROOT_DIR/models/qwen2.5-3b-instruct-q4_k_m.gguf" ]]; then
-    PROFILE="pro"
+  if [[ "$MEM_TOTAL_MB" -lt 2600 ]]; then
+    if [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf" ]]; then
+      PROFILE="compact"
+    elif [[ -f "$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]]; then
+      PROFILE="lite"
+    elif [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ]]; then
+      PROFILE="balanced"
+    else
+      PROFILE="compact"
+    fi
   else
-    PROFILE="balanced"
+    if [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ]]; then
+      PROFILE="balanced"
+    elif [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf" ]]; then
+      PROFILE="compact"
+    elif [[ -f "$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]]; then
+      PROFILE="lite"
+    elif [[ -f "$ROOT_DIR/models/qwen2.5-3b-instruct-q4_k_m.gguf" ]]; then
+      PROFILE="pro"
+    else
+      PROFILE="balanced"
+    fi
   fi
 fi
 
@@ -101,6 +117,14 @@ if [[ "$RAG_ONLY" -eq 0 ]]; then
   MODEL_PATH=""
   MMPROJ_ARGS=()
   CTX_SIZE=3072
+  BATCH_SIZE=256
+  UBATCH_SIZE=128
+
+  if [[ "$MEM_TOTAL_MB" -lt 2600 ]]; then
+    CTX_SIZE=2048
+    BATCH_SIZE=128
+    UBATCH_SIZE=64
+  fi
 
   if [[ "$VISION_MODE" -eq 1 ]]; then
     export LOCALAI_MODE="vision"
@@ -115,8 +139,17 @@ if [[ "$RAG_ONLY" -eq 0 ]]; then
     MMPROJ_ARGS=(--mmproj "$MMPROJ_PATH")
   else
     case "$PROFILE" in
-      lite)     MODEL_PATH="$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf" ;;
-      balanced) MODEL_PATH="$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ;;
+      lite)
+        MODEL_PATH="$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+        CTX_SIZE=2048
+        ;;
+      compact)
+        MODEL_PATH="$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf"
+        CTX_SIZE=2048
+        ;;
+      balanced)
+        MODEL_PATH="$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+        ;;
       pro)
         MODEL_PATH="$ROOT_DIR/models/qwen2.5-3b-instruct-q4_k_m.gguf"
         if [[ "$MEM_TOTAL_MB" -lt 3800 ]]; then
@@ -138,17 +171,19 @@ if [[ "$RAG_ONLY" -eq 0 ]]; then
     fi
   fi
 
+  export LOCALAI_CTX_SIZE="$CTX_SIZE"
+
   if [[ "$RAG_ONLY" -eq 0 ]]; then
     echo "[start.sh] Launching llama-server (${LOCALAI_PROFILE}, ctx=${CTX_SIZE}, threads=${THREADS})..."
-    # Memory-safe flags for 3 GB 0-swap Swipterm VM: quantized KV cache (q8_0), parallel=1, no mlock
+    # Memory-safe flags for 0-swap Swipterm VMs: quantized KV cache (q8_0), parallel=1, no mlock
     "$LLAMA_BIN" \
       --model "$MODEL_PATH" \
       "${MMPROJ_ARGS[@]}" \
       --host 127.0.0.1 \
       --port "$LLM_PORT" \
       --ctx-size "$CTX_SIZE" \
-      --batch-size 256 \
-      --ubatch-size 128 \
+      --batch-size "$BATCH_SIZE" \
+      --ubatch-size "$UBATCH_SIZE" \
       --threads "$THREADS" \
       --cache-type-k q8_0 \
       --cache-type-v q8_0 \
