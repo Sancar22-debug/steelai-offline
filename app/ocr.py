@@ -2,12 +2,24 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
+
+from . import config
+
+
+def _tess_env() -> dict[str, str]:
+    """Use project-local data/tessdata if present (lets eng+rus OCR work without root)."""
+    env = os.environ.copy()
+    local_tess = config.DATA_DIR / "tessdata"
+    if local_tess.is_dir() and any(local_tess.glob("*.traineddata")):
+        env["TESSDATA_PREFIX"] = str(local_tess)
+    return env
 
 
 def get_ocr_capabilities() -> dict[str, Any]:
@@ -21,6 +33,7 @@ def get_ocr_capabilities() -> dict[str, Any]:
         try:
             proc = subprocess.run(
                 [tesseract_bin, "--list-langs"],
+                env=_tess_env(),
                 capture_output=True,
                 text=True,
                 timeout=5,
@@ -96,7 +109,7 @@ def run_ocr_image_bytes(
             "-c",
             "preserve_interword_spaces=1",
         ]
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
+        return subprocess.run(cmd, env=_tess_env(), capture_output=True, text=True, timeout=60, check=False)
 
     t0 = time.monotonic()
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:

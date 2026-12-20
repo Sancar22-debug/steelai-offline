@@ -569,6 +569,34 @@ html, body {
   color: #bae6fd;
 }
 
+.table-wrap {
+  overflow-x: auto;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.msg-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.msg-body th, .msg-body td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.msg-body th {
+  background: var(--surface);
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.msg-body tr:last-child td { border-bottom: none; }
+
 .sources-row {
   display: flex;
   flex-wrap: wrap;

@@ -519,7 +519,7 @@
     if (!sources || !sources.length) return;
     el.classList.remove("hidden");
     el.innerHTML = sources
-      .map((s) => `<span class="source-chip">📄 ${escapeHtml(s.heading || s.doc_name)}</span>`)
+      .map((s) => `<span class="source-chip">📄 ${escapeHtml((s.heading || s.doc_name).replace(/`/g, ""))}</span>`)
       .join("");
   }
 
@@ -843,28 +843,71 @@
     const lines = escapeHtml(md || "").split("\n");
     let html = "";
     let inList = false;
+    let i = 0;
     const inline = (t) =>
       t
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/_([^_]+)_/g, "<em>$1</em>");
 
-    for (const raw of lines) {
-      const line = raw.trimEnd();
-      if (/^#{1,3}\s+/.test(line)) {
-        if (inList) { html += "</ul>"; inList = false; }
-        html += `<p><strong>${inline(line.replace(/^#{1,3}\s+/, ""))}</strong></p>`;
-      } else if (/^[-*•]\s+/.test(line)) {
-        if (!inList) { html += "<ul>"; inList = true; }
-        html += `<li>${inline(line.replace(/^[-*•]\s+/, ""))}</li>`;
-      } else if (!line.trim()) {
-        if (inList) { html += "</ul>"; inList = false; }
-      } else {
-        if (inList) { html += "</ul>"; inList = false; }
-        html += `<p>${inline(line)}</p>`;
+    const closeList = () => {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
       }
+    };
+
+    while (i < lines.length) {
+      const line = lines[i].trimEnd();
+      const trimmed = line.trim();
+
+      // Markdown table block
+      if (
+        trimmed.startsWith("|") &&
+        trimmed.endsWith("|") &&
+        i + 1 < lines.length &&
+        /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())
+      ) {
+        closeList();
+        const parseRow = (r) =>
+          r
+            .trim()
+            .slice(1, -1)
+            .split("|")
+            .map((c) => inline(c.trim()));
+        const headers = parseRow(trimmed);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|")) {
+          rows.push(parseRow(lines[i].trim()));
+          i++;
+        }
+        html += `<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>`;
+        for (const r of rows) {
+          html += `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+        }
+        html += `</tbody></table></div>`;
+        continue;
+      }
+
+      if (/^#{1,3}\s+/.test(trimmed)) {
+        closeList();
+        html += `<p><strong>${inline(trimmed.replace(/^#{1,3}\s+/, ""))}</strong></p>`;
+      } else if (/^[-*•]\s+/.test(trimmed)) {
+        if (!inList) {
+          html += "<ul>";
+          inList = true;
+        }
+        html += `<li>${inline(trimmed.replace(/^[-*•]\s+/, ""))}</li>`;
+      } else if (!trimmed) {
+        closeList();
+      } else {
+        closeList();
+        html += `<p>${inline(trimmed)}</p>`;
+      }
+      i++;
     }
-    if (inList) html += "</ul>";
+    closeList();
     return html || "<p></p>";
   }
 
