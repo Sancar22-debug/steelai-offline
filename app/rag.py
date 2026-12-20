@@ -78,6 +78,13 @@ RU_EN_EXPANSION: dict[str, list[str]] = {
     "коэффициент": ["coefficient", "factor", "partial", "stability"],
     "норм": ["code", "standard", "GB", "JGJ", "CECS", "DB"],
     "ферм": ["truss", "chord", "angle"],
+    "мер": ["measures", "improve", "effective", "ways"],
+    "повыш": ["improve", "increase", "measures", "effective"],
+    "улучш": ["improve", "increase", "measures", "effective"],
+    "спос": ["measures", "ways", "improve"],
+    "провер": ["check", "strength", "calculation", "verify"],
+    "расчет": ["calculation", "check", "design", "formula"],
+    "прочн": ["strength", "bending", "shear", "check"],
     "связ": ["bracing", "lateral", "unbraced"],
 }
 
@@ -395,6 +402,7 @@ class LocalRAG:
 
         # 2. FTS5 BM25 query with bilingual RU -> EN stem expansion
         fts_query = build_fts_query(query)
+        wants_glossary = any(w in query.lower() for w in ("glossary", "словарь", "термин", "translate", "перевод"))
         if fts_query:
             try:
                 with self._connect() as conn:
@@ -406,7 +414,7 @@ class LocalRAG:
                             c.content,
                             d.name AS doc_name,
                             d.source_group,
-                            bm25(chunks_fts, 4.0, 1.0, 0.5) AS rank_score
+                            bm25(chunks_fts, 6.0, 1.0, 0.5) AS rank_score
                         FROM chunks_fts
                         JOIN chunks c ON c.id = chunks_fts.rowid
                         JOIN documents d ON d.id = c.doc_id
@@ -414,12 +422,15 @@ class LocalRAG:
                         ORDER BY rank_score ASC
                         LIMIT ?
                         """,
-                        (fts_query, max(limit * 3, 12)),
+                        (fts_query, max(limit * 4, 16)),
                     ).fetchall()
                     for r in rows:
                         cid = r["id"]
                         # SQLite bm25() returns negative scores (more negative = better match)
                         bm25_positive = max(0.1, -float(r["rank_score"]))
+                        # Down-weight bilingual glossary during normal Q&A so real chapters/examples rank first
+                        if not wants_glossary and "glossary" in (r["doc_name"] or "").lower():
+                            bm25_positive *= 0.25
                         if cid not in results:
                             results[cid] = {
                                 "chunk_id": cid,

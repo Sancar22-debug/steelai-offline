@@ -331,7 +331,7 @@ class LocalAIHandler(BaseHTTPRequestHandler):
         )
 
         try:
-            for tok in stream_chat_completion(messages, temperature=0.2, max_tokens=1200):
+            for tok in stream_chat_completion(messages, temperature=0.15, max_tokens=1200):
                 self._send_sse_event("token", {"text": tok})
             self._send_sse_event("done", {"llm_online": True, "vision_used": vision_active})
         except Exception as exc:

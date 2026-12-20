@@ -846,6 +846,8 @@
     let i = 0;
     const inline = (t) =>
       t
+        .replace(/\\\[(.*?)\\\]/g, "<code>$1</code>")
+        .replace(/\\\((.*?)\\\)/g, "<code>$1</code>")
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/_([^_]+)_/g, "<em>$1</em>");

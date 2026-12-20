@@ -109,8 +109,9 @@ def build_system_prompt(answer_lang: str = "en", task_mode: str = "solve") -> st
         "You are an offline Steel Structures & Civil Engineering AI study assistant strictly aligned with "
         "'Basic Principles of Steel Structures Design' (Zhao Bida, Ruan Weidong, Cheng Xin, Metallurgical Industry Press) "
         "and Chinese National Standard GB 50017-2017. "
-        "ALWAYS base your formulas, design strength values, terminology, and worked steps on the provided Reference Context "
-        "so answers match the textbook and course sheets. Never invent fake code values. "
+        "ALWAYS base your formulas, design strength values, terminology, and worked steps strictly on the provided Reference Context "
+        "so answers match the textbook and course sheets. Copy exact formulas from the Reference Context without rearranging denominators "
+        "(e.g. bending stress σ = Mx / (γx × Wx) ≤ f; use 1 kN·m = 10^6 N·mm, 1 cm³ = 10^3 mm³, 1 kN = 10^3 N). Never invent fake code values. "
         "If the photo/OCR text is a full A4 sheet containing multiple numbered questions (e.g., (1), (2), (3) or Q1–Q5), "
         "solve and answer EVERY question clearly in order, matching the numbering on the sheet. "
         "At the end of your answer, include a brief 'Source:' line citing the textbook chapter/example/table from the Reference Context. "
@@ -218,7 +219,8 @@ def stream_chat_completion(
             "model": "local-model",
             "messages": messages,
             "temperature": temperature,
-            "top_p": 0.9,
+            "top_p": 0.88,
+            "repeat_penalty": 1.12,
             "max_tokens": max_tokens,
             "stream": True,
         }
