@@ -3,225 +3,266 @@
 
   const I18N = {
     en: {
-      tab_scan: "📷 Scan & Ask",
-      tab_search: "⚡ Instant Notes",
-      tab_data: "📚 My Data",
-      photo_title: "1. Photo & Offline OCR",
-      btn_camera: "📷 Take Photo",
-      btn_library: "🖼️ Photo Library",
-      flt_doc: "Auto B&W Doc",
-      flt_contrast: "High Contrast",
-      flt_gray: "Grayscale",
-      flt_orig: "Original",
-      lbl_contrast: "Contrast",
-      lbl_crop_tb: "Crop Top/Bottom",
-      lbl_crop_lr: "Crop Left/Right",
-      btn_ocr_solve: "⚡ OCR + Solve Now",
-      btn_run_ocr: "🔍 OCR Only",
-      btn_ocr_ru: "🇷🇺 OCR + Translate RU",
-      lbl_vision: "Send image directly to Vision AI (SmolVLM)",
-      lbl_ocr_text: "Extracted / Pasted Problem Text (editable)",
-      btn_clear: "Clear",
-      ph_ocr: "Take a photo or paste any Steel Structures problem / question here…",
-      ai_title: "2. Offline AI Tutor (GB 50017 + RU/EN)",
-      btn_new_chat: "New Chat",
-      lbl_use_rag: "Use Study Notes (RAG)",
-      mode_solve: "🧮 Solve Step-by-Step",
-      mode_explain: "💡 Explain Simply",
-      mode_formulas: "📐 Formulas Only",
-      mode_tr_ru: "🇷🇺 Translate → RU",
-      empty_chat:
-        "Snap a textbook problem or ask anything about Steel Structures (English or Russian). All bundled notes, Examples 5-1 to 8-3, and GB 50017 tables are searched offline automatically.",
-      ph_question: "Ask a question or follow-up (EN or Русский)…",
-      btn_ask: "Ask AI",
-      search_title: "Instant Offline Study Search (<10 ms)",
-      search_sub:
-        "Works in English and Russian — searches Thinking Questions, Worked Examples 5-1 to 8-3, GB 50017 Tables, and Glossary immediately without waiting for the LLM.",
-      ph_search: "e.g. Example 7-2, fillet weld, балка устойчивость, Q355, φb…",
-      btn_search: "Search",
-      kb_title: "Custom Knowledge Base (Local RAG)",
-      btn_reindex: "↻ Re-index",
-      btn_upload: "➕ Upload PDF / TXT / MD / CSV / JSON / Photo",
-      lbl_iphone_dirs: "Auto-index Swipterm folders (/home/iphone/files/{courses,notes,inbox})",
-      lbl_indexed_docs: "Indexed Documents",
-      lbl_bundled_pdfs: "Original Reference PDFs",
-      sys_title: "Device & Swipterm Health",
+      new_chat: "New chat",
+      nav_chats: "Chats",
+      nav_notes: "Notes",
+      nav_files: "Data",
+      ph_search: "Search formulas, Ex. 7-2, балка…",
+      btn_upload: "+ Add PDF / Notes / Photo",
+      lbl_iphone_dirs: "Auto-index Swipterm folders",
+      lbl_indexed: "Indexed Knowledge",
+      btn_reindex: "Refresh",
+      lbl_pdfs: "Course PDFs",
+      welcome_title: "How can I help you today?",
+      welcome_sub: "Offline Steel Structures AI (GB 50017) • Photo OCR • English & Русский",
+      st_camera: "Snap a problem & solve step-by-step",
+      st_tr_photo: "Snap English page & translate to Russian",
+      st_ex72: "Walk through Example 7-2 (beam stability φb)",
+      st_bolts: "High-strength bolts: friction vs bearing (GB 50017)",
+      btn_crop: "✂️ Crop / B&W",
+      btn_preview_ocr: "🔍 Preview OCR",
+      ph_message: "Message SteelAI or snap a photo…",
+      edit_title: "Enhance Photo for OCR",
+      btn_done: "Done",
     },
     ru: {
-      tab_scan: "📷 Фото и ИИ",
-      tab_search: "⚡ Поиск и формулы",
-      tab_data: "📚 База знаний",
-      photo_title: "1. Фото и офлайн OCR",
-      btn_camera: "📷 Сделать фото",
-      btn_library: "🖼️ Галерея",
-      flt_doc: "Ч/Б Документ",
-      flt_contrast: "Контраст+",
-      flt_gray: "Чёрно-белое",
-      flt_orig: "Оригинал",
-      lbl_contrast: "Контраст",
-      lbl_crop_tb: "Обрезка верх/низ",
-      lbl_crop_lr: "Обрезка лево/право",
-      btn_ocr_solve: "⚡ Распознать и решить",
-      btn_run_ocr: "🔍 Только текст (OCR)",
-      btn_ocr_ru: "🇷🇺 Фото → Перевод RU",
-      lbl_vision: "Отправить фото напрямую в Vision ИИ (SmolVLM)",
-      lbl_ocr_text: "Распознанный / вставленный текст задачи (можно править)",
-      btn_clear: "Очистить",
-      ph_ocr: "Сделайте фото или вставьте текст задачи по стальным конструкциям…",
-      ai_title: "2. Офлайн ИИ-помощник (GB 50017 + RU/EN)",
-      btn_new_chat: "Новый чат",
-      lbl_use_rag: "Искать в конспектах (RAG)",
-      mode_solve: "🧮 Решить пошагово",
-      mode_explain: "💡 Объяснить просто",
-      mode_formulas: "📐 Только формулы",
-      mode_tr_ru: "🇷🇺 Перевод → RU",
-      empty_chat:
-        "Сфотографируйте задачу или задайте вопрос на русском или английском. Примеры 5-1…8-3, таблицы GB 50017 и словарь терминов ищутся офлайн автоматически.",
-      ph_question: "Задайте вопрос (на русском или English)…",
-      btn_ask: "Спросить",
-      search_title: "Мгновенный офлайн-поиск (<10 мс)",
-      search_sub:
-        "Работает на русском и английском — ищет вопросы к экзамену, примеры 5-1…8-3, таблицы GB 50017 и словарь без ожидания LLM.",
-      ph_search: "напр. Example 7-2, угловой шов, балка устойчивость, Q355…",
-      btn_search: "Найти",
-      kb_title: "Моя база знаний (Локальный RAG)",
-      btn_reindex: "↻ Переиндексировать",
-      btn_upload: "➕ Загрузить PDF / TXT / MD / CSV / JSON / Фото",
-      lbl_iphone_dirs: "Авто-индекс папок Swipterm (/home/iphone/files/{courses,notes,inbox})",
-      lbl_indexed_docs: "Проиндексированные файлы",
-      lbl_bundled_pdfs: "Исходные PDF-файлы курса",
-      sys_title: "Состояние iPhone / Swipterm",
+      new_chat: "Новый чат",
+      nav_chats: "Чаты",
+      nav_notes: "Конспект",
+      nav_files: "Файлы",
+      ph_search: "Поиск: Example 7-2, балка, шов…",
+      btn_upload: "+ Загрузить PDF / Фото / Текст",
+      lbl_iphone_dirs: "Авто-индекс папок Swipterm",
+      lbl_indexed: "База знаний",
+      btn_reindex: "Обновить",
+      lbl_pdfs: "PDF курса",
+      welcome_title: "Чем помочь сегодня?",
+      welcome_sub: "Офлайн ИИ по стальным конструкциям (GB 50017) • Фото OCR • RU / EN",
+      st_camera: "Сфотографировать задачу и решить пошагово",
+      st_tr_photo: "Сфотографировать страницу и перевести на русский",
+      st_ex72: "Разобрать Пример 7-2 (общая устойчивость балки φb)",
+      st_bolts: "Высокопрочные болты: фрикционные и срезные (GB 50017)",
+      btn_crop: "✂️ Обрезать / ЧБ",
+      btn_preview_ocr: "🔍 Текст OCR",
+      ph_message: "Напишите вопрос или прикрепите фото…",
+      edit_title: "Улучшить фото для OCR",
+      btn_done: "Готово",
     },
   };
 
+  const MODES = [
+    { id: "solve", en: "Solve", ru: "Решить" },
+    { id: "explain", en: "Explain", ru: "Объяснить" },
+    { id: "formulas", en: "Formulas", ru: "Формулы" },
+    { id: "translate_ru", en: "→ Russian", ru: "→ Русский" },
+  ];
+
   const state = {
-    uiLang: localStorage.getItem("steelai_ui_lang") || "en",
     answerLang: localStorage.getItem("steelai_ans_lang") || "bilingual",
-    taskMode: "solve",
-    history: [],
-    rawImage: null,
-    rotation: 0,
+    modeIdx: 0,
+    useRag: true,
     visionReady: false,
     busy: false,
+    sessions: JSON.parse(localStorage.getItem("steelai_chats_v2") || "[]"),
+    activeId: null,
+    rawImage: null,
+    rotation: 0,
+    cachedOcrText: "",
+    autoTranslateNextPhoto: false,
   };
 
   const $ = (id) => document.getElementById(id);
 
-  function applyUILang() {
-    const dict = I18N[state.uiLang] || I18N.en;
+  function uiLangKey() {
+    return state.answerLang === "ru" ? "ru" : "en";
+  }
+
+  function applyLang() {
+    const k = uiLangKey();
+    const dict = I18N[k];
     document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const k = el.getAttribute("data-i18n");
-      if (dict[k]) el.textContent = dict[k];
+      const key = el.getAttribute("data-i18n");
+      if (dict[key]) el.textContent = dict[key];
     });
     document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
-      const k = el.getAttribute("data-i18n-ph");
-      if (dict[k]) el.setAttribute("placeholder", dict[k]);
+      const key = el.getAttribute("data-i18n-ph");
+      if (dict[key]) el.setAttribute("placeholder", dict[key]);
     });
-    $("ui-lang-btn").textContent = state.uiLang === "en" ? "🇷🇺 RU" : "🇬🇧 EN";
+    document.querySelectorAll("#ans-lang-group .lseg").forEach((b) => {
+      b.classList.toggle("active", b.dataset.val === state.answerLang);
+    });
+    $("mode-pill-label").textContent = MODES[state.modeIdx][k];
   }
 
-  function setAnswerLangUI(lang) {
-    state.answerLang = lang;
-    localStorage.setItem("steelai_ans_lang", lang);
-    document.querySelectorAll("#ans-lang-group .seg").forEach((b) => {
-      b.classList.toggle("active", b.dataset.val === lang);
-    });
+  function saveSessions() {
+    localStorage.setItem("steelai_chats_v2", JSON.stringify(state.sessions.slice(0, 25)));
+    renderHistoryList();
   }
 
-  // Lightweight safe Markdown renderer (headings, bold, inline code, bullets, line breaks)
-  function renderMarkdown(md) {
-    const esc = (s) =>
-      s
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    const lines = esc(md || "").split("\n");
-    let html = "";
-    let inList = false;
+  function getActiveSession() {
+    let s = state.sessions.find((x) => x.id === state.activeId);
+    if (!s) {
+      s = { id: "c_" + Date.now(), title: "New chat", messages: [] };
+      state.sessions.unshift(s);
+      state.activeId = s.id;
+    }
+    return s;
+  }
 
-    for (const rawLine of lines) {
-      const line = rawLine.trimEnd();
-      if (/^#{1,3}\s+/.test(line)) {
-        if (inList) {
-          html += "</ul>";
-          inList = false;
+  function startNewChat() {
+    state.activeId = null;
+    $("chat-thread").innerHTML = "";
+    $("welcome-view").classList.remove("hidden");
+    clearAttachment();
+    closeSidebar();
+    renderHistoryList();
+  }
+
+  function loadSession(id) {
+    const s = state.sessions.find((x) => x.id === id);
+    if (!s) return;
+    state.activeId = s.id;
+    $("chat-thread").innerHTML = "";
+    if (!s.messages.length) {
+      $("welcome-view").classList.remove("hidden");
+    } else {
+      $("welcome-view").classList.add("hidden");
+      for (const m of s.messages) {
+        if (m.role === "user") {
+          appendUserMessage(m.content, m.thumb || null, m.ocr || "");
+        } else {
+          const ui = appendAIMessage(m.content, m.sources || []);
+          attachAIActions(ui.actionsEl, m.content);
         }
-        html += `<p><strong>${formatInline(line.replace(/^#{1,3}\s+/, ""))}</strong></p>`;
-      } else if (/^[-*•]\s+/.test(line)) {
-        if (!inList) {
-          html += "<ul>";
-          inList = true;
-        }
-        html += `<li>${formatInline(line.replace(/^[-*•]\s+/, ""))}</li>`;
-      } else if (!line.trim()) {
-        if (inList) {
-          html += "</ul>";
-          inList = false;
-        }
-      } else {
-        if (inList) {
-          html += "</ul>";
-          inList = false;
-        }
-        html += `<p>${formatInline(line)}</p>`;
       }
     }
-    if (inList) html += "</ul>";
-    return html || "<p></p>";
+    closeSidebar();
+    renderHistoryList();
   }
 
-  function formatInline(s) {
-    return s
-      .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/_([^_]+)_/g, "<em>$1</em>");
+  function renderHistoryList() {
+    const el = $("history-list");
+    if (!state.sessions.length) {
+      el.innerHTML = `<div class="side-meta" style="padding:8px">No chats yet</div>`;
+      return;
+    }
+    el.innerHTML = "";
+    for (const s of state.sessions) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hist-item" + (s.id === state.activeId ? " active" : "");
+      btn.innerHTML = `<span class="hist-title">${escapeHtml(s.title)}</span>`;
+      btn.onclick = () => loadSession(s.id);
+      el.appendChild(btn);
+    }
   }
 
-  // Tabs
-  document.querySelectorAll(".tab").forEach((btn) => {
+  // ===== Sidebar Controls =====
+  function openSidebar() {
+    $("sidebar").classList.add("open");
+    $("drawer-backdrop").classList.remove("hidden");
+  }
+  function closeSidebar() {
+    $("sidebar").classList.remove("open");
+    $("drawer-backdrop").classList.add("hidden");
+  }
+
+  $("btn-open-sidebar").addEventListener("click", () => {
+    if (window.innerWidth <= 820) openSidebar();
+    else $("sidebar").classList.toggle("hidden");
+  });
+  $("btn-close-sidebar").addEventListener("click", closeSidebar);
+  $("drawer-backdrop").addEventListener("click", closeSidebar);
+  $("btn-new-chat").addEventListener("click", startNewChat);
+  $("btn-top-new").addEventListener("click", startNewChat);
+
+  document.querySelectorAll(".snav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".snav-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".stab-panel").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
-      $("panel-" + btn.dataset.tab).classList.add("active");
-      if (btn.dataset.tab === "data") loadStatusAndDocs();
-      if (btn.dataset.tab === "search" && !$("search-results").innerHTML.trim()) {
+      $("stab-" + btn.dataset.stab).classList.add("active");
+      if (btn.dataset.stab === "notes" && !$("search-results").innerHTML.trim()) {
         runInstantSearch("GB 50017");
+      }
+      if (btn.dataset.stab === "files") loadStatusAndDocs();
+    });
+  });
+
+  // ===== Top Language & Composer Pills =====
+  document.querySelectorAll("#ans-lang-group .lseg").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.answerLang = btn.dataset.val;
+      localStorage.setItem("steelai_ans_lang", state.answerLang);
+      applyLang();
+    });
+  });
+
+  $("btn-mode-cycle").addEventListener("click", () => {
+    state.modeIdx = (state.modeIdx + 1) % MODES.length;
+    applyLang();
+  });
+
+  $("btn-rag-toggle").addEventListener("click", () => {
+    state.useRag = !state.useRag;
+    $("btn-rag-toggle").classList.toggle("active", state.useRag);
+  });
+
+  // Auto-grow composer textarea + Enter to send on desktop
+  const qInput = $("question-input");
+  qInput.addEventListener("input", () => {
+    qInput.style.height = "auto";
+    qInput.style.height = Math.min(140, qInput.scrollHeight) + "px";
+  });
+  qInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 768) {
+      e.preventDefault();
+      handleSubmit();
+    }
+  });
+
+  // Starter cards
+  document.querySelectorAll(".starter-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const act = card.dataset.action;
+      if (act === "camera") {
+        state.autoTranslateNextPhoto = false;
+        $("input-camera").click();
+      } else if (act === "translate_photo") {
+        state.autoTranslateNextPhoto = true;
+        $("input-camera").click();
+      } else if (card.dataset.prompt) {
+        qInput.value = card.dataset.prompt;
+        handleSubmit();
       }
     });
   });
 
-  $("ui-lang-btn").addEventListener("click", () => {
-    state.uiLang = state.uiLang === "en" ? "ru" : "en";
-    localStorage.setItem("steelai_ui_lang", state.uiLang);
-    applyUILang();
-  });
-
-  document.querySelectorAll("#ans-lang-group .seg").forEach((btn) => {
-    btn.addEventListener("click", () => setAnswerLangUI(btn.dataset.val));
-  });
-
-  document.querySelectorAll("#task-mode-group .chip").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#task-mode-group .chip").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.taskMode = btn.dataset.val;
-    });
-  });
-
-  // ===== HTML5 Canvas Image Preprocessor =====
+  // ===== Photo Attachment & HTML5 Canvas Preprocessor =====
   function handleImageSelect(file) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         state.rawImage = img;
         state.rotation = 0;
+        state.cachedOcrText = "";
+        $("ocr-text").value = "";
+        $("ocr-preview-wrap").classList.add("hidden");
         $("sl-crop-tb").value = "0";
         $("sl-crop-lr").value = "0";
-        $("canvas-studio").classList.remove("hidden");
         renderCanvas();
+        $("attach-thumb").src = $("preview-canvas").toDataURL("image/jpeg", 0.72);
+        $("attach-name").textContent = file.name || "Photo ready";
+        $("attach-strip").classList.remove("hidden");
+
+        if (state.autoTranslateNextPhoto) {
+          state.autoTranslateNextPhoto = false;
+          state.modeIdx = 3; // translate_ru
+          applyLang();
+          await handleSubmit();
+        }
       };
       img.src = reader.result;
     };
@@ -234,7 +275,6 @@
     const canvas = $("preview-canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-    // Step 1: Rotate on offscreen canvas and cap max side to 1600px for crisp fast OCR
     const rot = ((state.rotation % 360) + 360) % 360;
     const swapped = rot === 90 || rot === 270;
     const rawW = swapped ? img.height : img.width;
@@ -253,7 +293,6 @@
     const drawH = swapped ? fullW : fullH;
     octx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
 
-    // Step 2: Crop edges based on sliders
     const cropTB = Number($("sl-crop-tb").value) / 100;
     const cropLR = Number($("sl-crop-lr").value) / 100;
     const sx = Math.round(fullW * cropLR);
@@ -265,297 +304,319 @@
     canvas.height = sh;
     ctx.drawImage(off, sx, sy, sw, sh, 0, 0, sw, sh);
 
-    // Step 3: Pixel-level preprocessing for clean OCR
     const filter = $("filter-mode").value;
     const contrastPct = Number($("sl-contrast").value) / 100;
     if (filter !== "orig") {
       const imgData = ctx.getImageData(0, 0, sw, sh);
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
-        let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        gray = (gray - 128) * contrastPct + 128;
-        if (filter === "doc") {
-          gray = gray > 142 ? 255 : gray < 95 ? 0 : gray;
-        } else if (filter === "contrast") {
-          gray = Math.max(0, Math.min(255, (gray - 128) * 1.25 + 128));
-        } else {
-          gray = Math.max(0, Math.min(255, gray));
-        }
-        d[i] = d[i + 1] = d[i + 2] = gray;
+        let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        g = (g - 128) * contrastPct + 128;
+        if (filter === "doc") g = g > 142 ? 255 : g < 95 ? 0 : g;
+        else if (filter === "contrast") g = Math.max(0, Math.min(255, (g - 128) * 1.25 + 128));
+        else g = Math.max(0, Math.min(255, g));
+        d[i] = d[i + 1] = d[i + 2] = g;
       }
       ctx.putImageData(imgData, 0, 0);
     }
+    state.cachedOcrText = "";
+  }
+
+  function clearAttachment() {
+    state.rawImage = null;
+    state.cachedOcrText = "";
+    $("ocr-text").value = "";
+    $("ocr-preview-wrap").classList.add("hidden");
+    $("attach-strip").classList.add("hidden");
+    $("input-camera").value = "";
+    $("input-library").value = "";
   }
 
   $("input-camera").addEventListener("change", (e) => handleImageSelect(e.target.files[0]));
   $("input-library").addEventListener("change", (e) => handleImageSelect(e.target.files[0]));
-  $("btn-rot-l").addEventListener("click", () => {
-    state.rotation -= 90;
+  $("btn-remove-attach").addEventListener("click", clearAttachment);
+
+  // Modal Photo Editor
+  $("btn-open-editor").addEventListener("click", () => {
     renderCanvas();
+    $("editor-modal").classList.remove("hidden");
   });
-  $("btn-rot-r").addEventListener("click", () => {
-    state.rotation += 90;
-    renderCanvas();
-  });
+  function closeEditor() {
+    if (state.rawImage) $("attach-thumb").src = $("preview-canvas").toDataURL("image/jpeg", 0.72);
+    $("editor-modal").classList.add("hidden");
+  }
+  $("btn-close-editor").addEventListener("click", closeEditor);
+  $("btn-editor-done").addEventListener("click", closeEditor);
+  $("btn-rot-l").addEventListener("click", () => { state.rotation -= 90; renderCanvas(); });
+  $("btn-rot-r").addEventListener("click", () => { state.rotation += 90; renderCanvas(); });
   ["filter-mode", "sl-contrast", "sl-crop-tb", "sl-crop-lr"].forEach((id) => {
     $(id).addEventListener("input", renderCanvas);
   });
-  $("btn-clear-img").addEventListener("click", () => {
-    state.rawImage = null;
-    $("canvas-studio").classList.add("hidden");
-    $("input-camera").value = "";
-    $("input-library").value = "";
-  });
 
-  // ===== OCR Execution =====
-  async function executeOCR() {
-    if (!state.rawImage) return null;
-    const buttons = [$("btn-run-ocr"), $("btn-ocr-and-solve"), $("btn-ocr-and-ru")];
-    buttons.forEach((b) => b && (b.disabled = true));
-    $("ocr-meta").textContent = "Running offline Tesseract OCR…";
-    try {
-      const dataUrl = $("preview-canvas").toDataURL("image/png");
-      const res = await fetch("/api/ocr", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          image_b64: dataUrl,
-          lang: $("ocr-lang").value,
-          psm: 6,
-        }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        $("ocr-meta").textContent = "OCR error: " + (json.error || "failed");
-        return null;
-      }
-      $("ocr-text").value = json.text || "";
-      $("ocr-meta").textContent = `OCR done in ${json.duration_ms} ms (lang: ${json.lang_used})`;
-      return json.text || "";
-    } catch (err) {
-      $("ocr-meta").textContent = "OCR request failed: " + err.message;
-      return null;
-    } finally {
-      buttons.forEach((b) => b && (b.disabled = false));
-    }
+  async function runOCROnCanvas() {
+    if (!state.rawImage) return "";
+    const manualText = $("ocr-text").value.trim();
+    if (manualText && state.cachedOcrText) return manualText;
+
+    const dataUrl = $("preview-canvas").toDataURL("image/png");
+    const res = await fetch("/api/ocr", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_b64: dataUrl, lang: $("ocr-lang").value, psm: 6 }),
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "OCR failed");
+    state.cachedOcrText = json.text || "";
+    $("ocr-text").value = state.cachedOcrText;
+    return state.cachedOcrText;
   }
 
-  $("btn-run-ocr").addEventListener("click", () => executeOCR());
-
-  $("btn-ocr-and-solve").addEventListener("click", async () => {
-    const text = await executeOCR();
-    if (text && text.trim()) {
-      await askAI("");
-    } else if (state.visionReady && $("chk-vision").checked) {
-      await askAI("Solve and explain the engineering problem shown in this image.");
+  $("btn-ocr-preview").addEventListener("click", async () => {
+    $("ocr-preview-wrap").classList.remove("hidden");
+    $("ocr-text").value = "Extracting text offline…";
+    try {
+      await runOCROnCanvas();
+    } catch (err) {
+      $("ocr-text").value = "OCR error: " + err.message;
     }
   });
 
-  $("btn-ocr-and-ru").addEventListener("click", async () => {
-    const text = await executeOCR();
-    if (text && text.trim()) {
-      await streamTranslation(text, "ru", "Фото → Перевод на русский");
-    }
+  // Quick paperclip upload directly into RAG
+  $("input-quick-file").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    $("composer-hint").textContent = `Indexing ${file.name}…`;
+    await uploadKnowledgeFile(file);
+    e.target.value = "";
   });
 
-  $("btn-ocr-clear").addEventListener("click", () => {
-    $("ocr-text").value = "";
-    $("ocr-meta").textContent = "";
-  });
-
-  $("btn-ocr-ru").addEventListener("click", () => {
-    const txt = $("ocr-text").value.trim();
-    if (txt) streamTranslation(txt, "ru", "OCR → Русский");
-  });
-  $("btn-ocr-en").addEventListener("click", () => {
-    const txt = $("ocr-text").value.trim();
-    if (txt) streamTranslation(txt, "en", "OCR → English");
-  });
-
-  // ===== Streaming SSE Helper =====
+  // ===== SSE Streaming & Chat =====
   async function consumeSSE(url, payload, onEvent) {
     const resp = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    if (!resp.ok || !resp.body) {
-      throw new Error(`HTTP ${resp.status}`);
-    }
+    if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
     const reader = resp.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
-
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
       const parts = buffer.split("\n\n");
       buffer = parts.pop() || "";
-      for (const rawBlock of parts) {
-        let evName = "message";
+      for (const block of parts) {
+        let ev = "message";
         let dataStr = "";
-        for (const line of rawBlock.split("\n")) {
-          if (line.startsWith("event:")) evName = line.slice(6).trim();
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) ev = line.slice(6).trim();
           else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
         }
         if (dataStr) {
-          try {
-            onEvent(evName, JSON.parse(dataStr));
-          } catch (_) {}
+          try { onEvent(ev, JSON.parse(dataStr)); } catch (_) {}
         }
       }
     }
   }
 
-  function appendMessage(role, initialText = "") {
-    const thread = $("chat-thread");
-    const empty = thread.querySelector(".empty-chat");
-    if (empty) empty.remove();
-
-    const wrap = document.createElement("div");
-    wrap.className = "msg " + (role === "user" ? "msg-user" : "msg-ai");
-
-    const body = document.createElement("div");
-    body.className = "msg-body";
-    body.innerHTML = renderMarkdown(initialText);
-    wrap.appendChild(body);
-
-    const sourcesEl = document.createElement("div");
-    sourcesEl.className = "sources-wrap hidden";
-    wrap.appendChild(sourcesEl);
-
-    const actionsEl = document.createElement("div");
-    actionsEl.className = "msg-actions hidden";
-    wrap.appendChild(actionsEl);
-
-    thread.appendChild(wrap);
-    wrap.scrollIntoView({ behavior: "smooth", block: "end" });
-    return { wrap, body, sourcesEl, actionsEl };
+  function appendUserMessage(text, thumbSrc = null, ocrSnippet = "") {
+    $("welcome-view").classList.add("hidden");
+    const row = document.createElement("div");
+    row.className = "msg-row user";
+    const bubble = document.createElement("div");
+    bubble.className = "user-bubble";
+    if (thumbSrc) {
+      const img = document.createElement("img");
+      img.src = thumbSrc;
+      bubble.appendChild(img);
+    }
+    const p = document.createElement("div");
+    p.textContent = text;
+    bubble.appendChild(p);
+    if (ocrSnippet) {
+      const tag = document.createElement("div");
+      tag.className = "ocr-tag";
+      tag.textContent = "OCR: " + ocrSnippet.slice(0, 260) + (ocrSnippet.length > 260 ? "…" : "");
+      bubble.appendChild(tag);
+    }
+    row.appendChild(bubble);
+    $("chat-thread").appendChild(row);
+    scrollBottom();
   }
 
-  function attachAIActions(actionsEl, rawText) {
-    actionsEl.innerHTML = "";
-    actionsEl.classList.remove("hidden");
+  function appendAIMessage(initialText = "", sources = []) {
+    $("welcome-view").classList.add("hidden");
+    const row = document.createElement("div");
+    row.className = "msg-row ai";
+    row.innerHTML = `
+      <div class="ai-block">
+        <div class="ai-avatar">S</div>
+        <div class="ai-content">
+          <div class="msg-body"></div>
+          <div class="sources-row hidden"></div>
+          <div class="ai-actions hidden"></div>
+        </div>
+      </div>
+    `;
+    const bodyEl = row.querySelector(".msg-body");
+    const sourcesEl = row.querySelector(".sources-row");
+    const actionsEl = row.querySelector(".ai-actions");
+    bodyEl.innerHTML = renderMarkdown(initialText);
+    if (sources.length) renderSources(sourcesEl, sources);
+    $("chat-thread").appendChild(row);
+    scrollBottom();
+    return { bodyEl, sourcesEl, actionsEl };
+  }
 
-    const copyBtn = document.createElement("button");
-    copyBtn.className = "btn-mini";
-    copyBtn.type = "button";
-    copyBtn.textContent = "📋 Copy";
-    copyBtn.onclick = async () => {
+  function renderSources(el, sources) {
+    if (!sources || !sources.length) return;
+    el.classList.remove("hidden");
+    el.innerHTML = sources
+      .map((s) => `<span class="source-chip">📄 ${escapeHtml(s.heading || s.doc_name)}</span>`)
+      .join("");
+  }
+
+  function attachAIActions(el, rawText) {
+    el.innerHTML = "";
+    el.classList.remove("hidden");
+    const mk = (label, fn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "act-btn";
+      b.textContent = label;
+      b.onclick = fn;
+      return b;
+    };
+    const copyBtn = mk("Copy", async () => {
       try {
         await navigator.clipboard.writeText(rawText);
-        copyBtn.textContent = "✓ Copied";
-        setTimeout(() => (copyBtn.textContent = "📋 Copy"), 1200);
+        copyBtn.textContent = "Copied ✓";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1200);
       } catch (_) {}
-    };
-
-    const ruBtn = document.createElement("button");
-    ruBtn.className = "btn-mini";
-    ruBtn.type = "button";
-    ruBtn.textContent = "🇷🇺 → RU";
-    ruBtn.onclick = () => streamTranslation(rawText, "ru", "Перевод ответа → Русский");
-
-    const enBtn = document.createElement("button");
-    enBtn.className = "btn-mini";
-    enBtn.type = "button";
-    enBtn.textContent = "🇬🇧 → EN";
-    enBtn.onclick = () => streamTranslation(rawText, "en", "Translate → English");
-
-    actionsEl.append(copyBtn, ruBtn, enBtn);
+    });
+    const ruBtn = mk("🇷🇺 Русский", () => runTranslateInChat(rawText, "ru", "Translate to Russian"));
+    const enBtn = mk("🇬🇧 English", () => runTranslateInChat(rawText, "en", "Translate to English"));
+    el.append(copyBtn, ruBtn, enBtn);
   }
 
-  async function askAI(questionOverride = null) {
+  async function handleSubmit() {
     if (state.busy) return;
-    const question = (questionOverride !== null ? questionOverride : $("question-input").value).trim();
-    const ocrText = $("ocr-text").value.trim();
-    const useVision = Boolean(state.visionReady && state.rawImage && $("chk-vision").checked);
-
-    if (!question && !ocrText && !useVision) return;
+    const question = qInput.value.trim();
+    const hasPhoto = Boolean(state.rawImage);
+    if (!question && !hasPhoto) return;
 
     state.busy = true;
     $("btn-send").disabled = true;
-    if (questionOverride === null) $("question-input").value = "";
 
-    const displayUser = question || (ocrText ? "Solve / explain extracted OCR problem" : "Analyze photo");
-    appendMessage("user", displayUser);
+    const thumb = hasPhoto ? $("preview-canvas").toDataURL("image/jpeg", 0.65) : null;
+    const visionImg = hasPhoto && state.visionReady ? $("preview-canvas").toDataURL("image/jpeg", 0.8) : null;
+    const mode = MODES[state.modeIdx].id;
 
-    const aiMsg = appendMessage("assistant", "…");
-    let fullText = "";
-
-    let imgB64 = null;
-    if (useVision && state.rawImage) {
-      imgB64 = $("preview-canvas").toDataURL("image/jpeg", 0.82);
+    let ocrText = "";
+    if (hasPhoto) {
+      $("composer-hint").textContent = "Reading photo with offline OCR…";
+      try {
+        ocrText = await runOCROnCanvas();
+      } catch (err) {
+        ocrText = "";
+      }
     }
 
+    qInput.value = "";
+    qInput.style.height = "auto";
+    clearAttachment();
+
+    const displayPrompt =
+      question || (mode === "translate_ru" ? "Translate this photo to Russian" : "Solve this problem");
+
+    const session = getActiveSession();
+    if (session.messages.length === 0) {
+      session.title = displayPrompt.slice(0, 42);
+    }
+    session.messages.push({ role: "user", content: displayPrompt, thumb, ocr: ocrText });
+    appendUserMessage(displayPrompt, thumb, ocrText);
+
+    const aiUI = appendAIMessage("…");
+    let fullText = "";
+    let usedSources = [];
+
     try {
-      await consumeSSE(
-        "/api/ask",
-        {
-          question,
-          ocr_text: ocrText,
-          history: state.history.slice(-4),
-          answer_lang: state.answerLang,
-          task_mode: state.taskMode,
-          use_rag: $("chk-rag").checked,
-          use_vision: useVision,
-          image_b64: imgB64,
-        },
-        (ev, data) => {
-          if (ev === "sources" && Array.isArray(data.sources) && data.sources.length) {
-            aiMsg.sourcesEl.classList.remove("hidden");
-            aiMsg.sourcesEl.innerHTML = data.sources
-              .map((s) => `<span class="source-pill">📄 ${escapeHtml(s.heading || s.doc_name)}</span>`)
-              .join("");
-          } else if (ev === "token") {
-            fullText += data.text || "";
-            aiMsg.body.innerHTML = renderMarkdown(fullText);
-          } else if (ev === "error") {
-            fullText += `\n\n⚠️ ${data.error || "Error"}`;
-            aiMsg.body.innerHTML = renderMarkdown(fullText);
-          }
+      const historyForLLM = session.messages
+        .slice(0, -1)
+        .slice(-4)
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      const endpoint = mode === "translate_ru" && !question && ocrText ? "/api/translate" : "/api/ask";
+      const payload =
+        endpoint === "/api/translate"
+          ? { text: ocrText, target_lang: "ru" }
+          : {
+              question,
+              ocr_text: ocrText,
+              history: historyForLLM,
+              answer_lang: state.answerLang,
+              task_mode: mode,
+              use_rag: state.useRag,
+              use_vision: Boolean(visionImg),
+              image_b64: visionImg,
+            };
+
+      await consumeSSE(endpoint, payload, (ev, data) => {
+        if (ev === "sources") {
+          usedSources = data.sources || [];
+          renderSources(aiUI.sourcesEl, usedSources);
+        } else if (ev === "token") {
+          fullText += data.text || "";
+          aiUI.bodyEl.innerHTML = renderMarkdown(fullText);
+          scrollBottom();
+        } else if (ev === "error") {
+          fullText += `\n\n⚠️ ${data.error || "Error"}`;
+          aiUI.bodyEl.innerHTML = renderMarkdown(fullText);
         }
-      );
+      });
 
       if (fullText.trim()) {
-        state.history.push({ role: "user", content: displayUser });
-        state.history.push({ role: "assistant", content: fullText.slice(0, 900) });
-        attachAIActions(aiMsg.actionsEl, fullText);
+        session.messages.push({ role: "assistant", content: fullText, sources: usedSources });
+        attachAIActions(aiUI.actionsEl, fullText);
+        saveSessions();
       }
     } catch (err) {
-      aiMsg.body.innerHTML = renderMarkdown("⚠️ Request error: " + err.message);
+      aiUI.bodyEl.innerHTML = renderMarkdown("⚠️ " + err.message);
     } finally {
       state.busy = false;
       $("btn-send").disabled = false;
+      $("composer-hint").textContent = "100% Offline • GB 50017 Notes + OCR + Russian/English";
     }
   }
 
-  async function streamTranslation(text, targetLang, label) {
+  async function runTranslateInChat(text, targetLang, label) {
     if (state.busy) return;
     state.busy = true;
     $("btn-send").disabled = true;
 
-    appendMessage("user", `🌐 ${label}`);
-    const aiMsg = appendMessage("assistant", "…");
+    const session = getActiveSession();
+    session.messages.push({ role: "user", content: label });
+    appendUserMessage(label);
+    const aiUI = appendAIMessage("…");
     let fullText = "";
 
     try {
-      await consumeSSE(
-        "/api/translate",
-        { text, target_lang: targetLang },
-        (ev, data) => {
-          if (ev === "token") {
-            fullText += data.text || "";
-            aiMsg.body.innerHTML = renderMarkdown(fullText);
-          } else if (ev === "error") {
-            fullText += `\n\n⚠️ ${data.error || "Error"}`;
-            aiMsg.body.innerHTML = renderMarkdown(fullText);
-          }
+      await consumeSSE("/api/translate", { text, target_lang: targetLang }, (ev, data) => {
+        if (ev === "token") {
+          fullText += data.text || "";
+          aiUI.bodyEl.innerHTML = renderMarkdown(fullText);
+          scrollBottom();
         }
-      );
-      if (fullText.trim()) attachAIActions(aiMsg.actionsEl, fullText);
+      });
+      if (fullText.trim()) {
+        session.messages.push({ role: "assistant", content: fullText, sources: [] });
+        attachAIActions(aiUI.actionsEl, fullText);
+        saveSessions();
+      }
     } catch (err) {
-      aiMsg.body.innerHTML = renderMarkdown("⚠️ Translation failed: " + err.message);
+      aiUI.bodyEl.innerHTML = renderMarkdown("⚠️ " + err.message);
     } finally {
       state.busy = false;
       $("btn-send").disabled = false;
@@ -564,131 +625,165 @@
 
   $("ask-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    askAI();
+    handleSubmit();
   });
 
-  $("btn-new-chat").addEventListener("click", () => {
-    state.history = [];
-    $("chat-thread").innerHTML = `<div class="empty-chat">${escapeHtml(I18N[state.uiLang].empty_chat)}</div>`;
-  });
-
-  // ===== Instant Search Tab =====
+  // ===== Sidebar Instant Notes Search =====
   async function runInstantSearch(q) {
     const query = (q || "").trim();
     if (!query) return;
     $("instant-search-input").value = query;
-    $("search-results").innerHTML = `<div class="meta-line">Searching…</div>`;
+    const box = $("search-results");
+    box.innerHTML = `<div class="side-meta">Searching…</div>`;
     try {
-      const resp = await fetch(`/api/knowledge/search?q=${encodeURIComponent(query)}&limit=8`);
-      const json = await resp.json();
+      const r = await fetch(`/api/knowledge/search?q=${encodeURIComponent(query)}&limit=6`);
+      const json = await r.json();
       const hits = json.results || [];
-      if (!hits.length) {
-        $("search-results").innerHTML = `<div class="empty-chat">No matches found.</div>`;
-        return;
-      }
-      $("search-results").innerHTML = "";
+      box.innerHTML = hits.length ? "" : `<div class="side-meta">No matches</div>`;
       for (const h of hits) {
         const card = document.createElement("div");
-        card.className = "result-card";
+        card.className = "side-res-card";
         card.innerHTML = `
-          <div class="result-head">
-            <span class="result-title">${escapeHtml(h.heading || h.doc_name)}</span>
-            <span class="result-doc">${escapeHtml(h.doc_name)}</span>
-          </div>
-          <div class="result-body">${escapeHtml(h.content)}</div>
-          <div class="msg-actions"></div>
+          <div class="side-res-title">${escapeHtml(h.heading || h.doc_name)}</div>
+          <div class="side-res-body">${escapeHtml(h.content)}</div>
+          <div class="side-res-acts"></div>
         `;
-        const act = card.querySelector(".msg-actions");
-        const askBtn = document.createElement("button");
-        askBtn.className = "btn-mini";
-        askBtn.textContent = "🤖 Explain with AI";
-        askBtn.onclick = () => {
-          document.querySelector('.tab[data-tab="scan"]').click();
-          $("ocr-text").value = `${h.heading}\n\n${h.content}`;
-          askAI(`Explain "${h.heading}" simply with formulas.`);
+        const acts = card.querySelector(".side-res-acts");
+        const askB = document.createElement("button");
+        askB.className = "mini-pill";
+        askB.textContent = "Ask AI";
+        askB.onclick = () => {
+          closeSidebar();
+          qInput.value = `Explain "${h.heading}" step-by-step.`;
+          handleSubmit();
         };
-        const trBtn = document.createElement("button");
-        trBtn.className = "btn-mini";
-        trBtn.textContent = "🇷🇺 → RU";
-        trBtn.onclick = () => {
-          document.querySelector('.tab[data-tab="scan"]').click();
-          streamTranslation(h.content, "ru", `Перевод: ${h.heading}`);
+        const trB = document.createElement("button");
+        trB.className = "mini-pill";
+        trB.textContent = "→ RU";
+        trB.onclick = () => {
+          closeSidebar();
+          runTranslateInChat(h.content, "ru", `Translate: ${h.heading}`);
         };
-        act.append(askBtn, trBtn);
-        $("search-results").appendChild(card);
+        acts.append(askB, trB);
+        box.appendChild(card);
       }
     } catch (err) {
-      $("search-results").innerHTML = `<div class="empty-chat">Error: ${escapeHtml(err.message)}</div>`;
+      box.innerHTML = `<div class="side-meta">Error: ${escapeHtml(err.message)}</div>`;
     }
   }
 
-  $("btn-instant-search").addEventListener("click", () => runInstantSearch($("instant-search-input").value));
   $("instant-search-input").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       runInstantSearch($("instant-search-input").value);
     }
   });
-  document.querySelectorAll(".topic-btn").forEach((b) => {
+  document.querySelectorAll(".qchip").forEach((b) => {
     b.addEventListener("click", () => runInstantSearch(b.dataset.q));
   });
 
   // ===== Knowledge Base Upload & Status =====
-  $("input-upload").addEventListener("change", async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-    $("upload-status").textContent = `Uploading & indexing ${files.length} file(s)…`;
-    for (const file of files) {
-      try {
-        const b64 = await readFileAsDataURL(file);
-        const resp = await fetch("/api/knowledge/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: file.name, content_b64: b64 }),
-        });
-        const json = await resp.json();
-        if (!json.ok) {
-          $("upload-status").textContent = `Failed ${file.name}: ${json.error}`;
-        } else {
-          $("upload-status").textContent = `Indexed ${file.name} (${json.stats.chunks} total chunks)`;
-        }
-      } catch (err) {
-        $("upload-status").textContent = `Error uploading ${file.name}: ${err.message}`;
-      }
+  async function uploadKnowledgeFile(file) {
+    try {
+      const b64 = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => rej(new Error("Read error"));
+        r.readAsDataURL(file);
+      });
+      const resp = await fetch("/api/knowledge/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, content_b64: b64 }),
+      });
+      const json = await resp.json();
+      const msg = json.ok ? `Added ${file.name} (${json.stats.chunks} chunks)` : `Error: ${json.error}`;
+      $("upload-status").textContent = msg;
+      $("composer-hint").textContent = msg;
+      loadStatusAndDocs();
+    } catch (err) {
+      $("upload-status").textContent = "Upload failed: " + err.message;
     }
+  }
+
+  $("input-upload").addEventListener("change", async (e) => {
+    for (const f of Array.from(e.target.files || [])) await uploadKnowledgeFile(f);
     e.target.value = "";
-    loadStatusAndDocs();
   });
 
   $("btn-reindex").addEventListener("click", async () => {
-    $("upload-status").textContent = "Re-indexing all folders…";
-    const resp = await fetch("/api/knowledge/reindex", {
+    $("upload-status").textContent = "Refreshing index…";
+    await fetch("/api/knowledge/reindex", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ force: false }),
     });
-    const json = await resp.json();
-    $("upload-status").textContent = `Done: ${json.stats.documents} docs, ${json.stats.chunks} chunks (${json.stats.duration_ms} ms)`;
+    $("upload-status").textContent = "Index updated";
     loadStatusAndDocs();
   });
 
   $("chk-iphone-dirs").addEventListener("change", async () => {
-    const enabled = $("chk-iphone-dirs").checked;
     await fetch("/api/knowledge/toggle_iphone_dirs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ enabled }),
+      body: JSON.stringify({ enabled: $("chk-iphone-dirs").checked }),
     });
     loadStatusAndDocs();
   });
 
-  function readFileAsDataURL(file) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(r.result);
-      r.onerror = () => reject(new Error("File read failed"));
-      r.readAsDataURL(file);
-    });
+  async function loadStatusAndDocs() {
+    try {
+      const [stR, kbR] = await Promise.all([fetch("/api/status"), fetch("/api/knowledge")]);
+      const st = await stR.json();
+      const kb = await kbR.json();
+
+      const llm = st.llm || {};
+      const mem = st.memory || {};
+      const rag = st.rag || {};
+      const ocr = st.ocr || {};
+
+      state.visionReady = Boolean(llm.vision_ready);
+      $("status-dot").classList.toggle("online", Boolean(llm.online));
+      $("model-sub").textContent = llm.online ? llm.profile || "Local LLM" : "RAG + OCR";
+      $("sys-footer").textContent =
+        `${llm.online ? "LLM Online" : "LLM Offline"} • ${rag.chunks || 0} chunks • ` +
+        `${mem.available_mb || "?"}/${mem.total_mb || "?"} MB RAM • OCR: ${(ocr.languages || []).join("+") || "none"}`;
+
+      $("chk-iphone-dirs").checked = Boolean(rag.index_iphone_dirs);
+
+      const docs = kb.documents || [];
+      $("doc-list").innerHTML = "";
+      for (const d of docs) {
+        const row = document.createElement("div");
+        row.className = "side-doc";
+        row.innerHTML = `<span class="side-doc-name" title="${escapeHtml(d.name)}">${escapeHtml(d.name)}</span><span class="side-meta">${d.chunk_count}c</span>`;
+        if (d.source_group === "uploaded") {
+          const del = document.createElement("button");
+          del.className = "text-btn";
+          del.textContent = "✕";
+          del.onclick = async () => {
+            await fetch(`/api/knowledge/doc?id=${d.id}`, { method: "DELETE" });
+            loadStatusAndDocs();
+          };
+          row.appendChild(del);
+        }
+        $("doc-list").appendChild(row);
+      }
+
+      const pdfs = st.bundled_pdfs || [];
+      $("pdf-list").innerHTML = pdfs
+        .map(
+          (p) =>
+            `<div class="side-doc"><span class="side-doc-name">${escapeHtml(p.name)}</span><a href="${p.url}" target="_blank">Open</a></div>`
+        )
+        .join("");
+    } catch (_) {}
+  }
+
+  // ===== Helpers =====
+  function scrollBottom() {
+    const sc = $("chat-scroll");
+    sc.scrollTop = sc.scrollHeight;
   }
 
   function escapeHtml(s) {
@@ -699,89 +794,38 @@
       .replace(/"/g, "&quot;");
   }
 
-  function fmtSize(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  }
+  function renderMarkdown(md) {
+    const lines = escapeHtml(md || "").split("\n");
+    let html = "";
+    let inList = false;
+    const inline = (t) =>
+      t
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/_([^_]+)_/g, "<em>$1</em>");
 
-  async function loadStatusAndDocs() {
-    try {
-      const [stResp, kbResp] = await Promise.all([fetch("/api/status"), fetch("/api/knowledge")]);
-      const st = await stResp.json();
-      const kb = await kbResp.json();
-
-      const mem = st.memory || {};
-      const llm = st.llm || {};
-      const ocr = st.ocr || {};
-      const rag = st.rag || {};
-
-      state.visionReady = Boolean(llm.vision_ready);
-      $("vision-opt").classList.toggle("hidden", !state.visionReady);
-
-      const llmBadge = llm.online ? `🟢 LLM Online (${llm.profile})` : `🟡 RAG-Only (LLM offline)`;
-      const ramTxt = mem.total_mb ? `${mem.available_mb}/${mem.total_mb} MB free` : "";
-      $("status-line").textContent = `${llmBadge} • ${rag.chunks || 0} chunks${ramTxt ? " • " + ramTxt : ""}`;
-
-      $("chk-iphone-dirs").checked = Boolean(rag.index_iphone_dirs);
-
-      // System stats grid
-      $("sys-stats").innerHTML = `
-        <div class="stat-box"><div class="stat-label">Local LLM</div><div class="stat-val">${llm.online ? "Online (" + escapeHtml(llm.profile) + ")" : "Offline"}</div></div>
-        <div class="stat-box"><div class="stat-label">VM RAM</div><div class="stat-val">${mem.available_mb || "?"} / ${mem.total_mb || "?"} MB</div></div>
-        <div class="stat-box"><div class="stat-label">OCR Packs</div><div class="stat-val">${escapeHtml((ocr.languages || []).join(", ") || "none")}</div></div>
-        <div class="stat-box"><div class="stat-label">Arch / Cores</div><div class="stat-val">${escapeHtml(mem.arch || "")} (${mem.cpu_cores || "?"}c)</div></div>
-      `;
-
-      // Indexed documents list
-      const docs = kb.documents || [];
-      $("doc-list").innerHTML = docs.length ? "" : `<div class="meta-line">No documents indexed yet.</div>`;
-      for (const d of docs) {
-        const row = document.createElement("div");
-        row.className = "doc-item";
-        row.innerHTML = `
-          <div>
-            <div><strong>${escapeHtml(d.name)}</strong></div>
-            <div class="doc-meta">${escapeHtml(d.source_group)} • ${d.chunk_count} chunks • ${escapeHtml(d.method)} • ${fmtSize(d.size_bytes)}</div>
-          </div>
-        `;
-        if (d.source_group === "uploaded") {
-          const del = document.createElement("button");
-          del.className = "btn-mini";
-          del.textContent = "🗑️";
-          del.onclick = async () => {
-            await fetch(`/api/knowledge/doc?id=${d.id}`, { method: "DELETE" });
-            loadStatusAndDocs();
-          };
-          row.appendChild(del);
-        }
-        $("doc-list").appendChild(row);
+    for (const raw of lines) {
+      const line = raw.trimEnd();
+      if (/^#{1,3}\s+/.test(line)) {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<p><strong>${inline(line.replace(/^#{1,3}\s+/, ""))}</strong></p>`;
+      } else if (/^[-*•]\s+/.test(line)) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += `<li>${inline(line.replace(/^[-*•]\s+/, ""))}</li>`;
+      } else if (!line.trim()) {
+        if (inList) { html += "</ul>"; inList = false; }
+      } else {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<p>${inline(line)}</p>`;
       }
-
-      // Bundled original PDFs
-      const pdfs = st.bundled_pdfs || [];
-      $("pdf-list").innerHTML = pdfs.length
-        ? pdfs
-            .map(
-              (p) => `
-          <div class="doc-item">
-            <div>
-              <div><strong>${escapeHtml(p.name)}</strong></div>
-              <div class="doc-meta">${fmtSize(p.size_bytes)}</div>
-            </div>
-            <a class="btn-mini" href="${p.url}" target="_blank" rel="noopener">Open PDF</a>
-          </div>`
-            )
-            .join("")
-        : `<div class="meta-line">None</div>`;
-    } catch (err) {
-      $("status-line").textContent = "Offline status check failed";
     }
+    if (inList) html += "</ul>";
+    return html || "<p></p>";
   }
 
   // Init
-  applyUILang();
-  setAnswerLangUI(state.answerLang);
+  applyLang();
+  renderHistoryList();
   loadStatusAndDocs();
   setInterval(loadStatusAndDocs, 20000);
 })();
