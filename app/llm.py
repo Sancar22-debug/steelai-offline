@@ -218,10 +218,8 @@ def stream_chat_completion(
             "model": "local-model",
             "messages": messages,
             "temperature": temperature,
-            "top_p": 0.88,
-            "repeat_penalty": 1.18,
-            "presence_penalty": 0.3,
-            "frequency_penalty": 0.35,
+            "top_p": 0.9,
+            "repeat_penalty": 1.10,
             "max_tokens": max_tokens,
             "stream": True,
         }
