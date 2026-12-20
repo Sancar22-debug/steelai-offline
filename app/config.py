@@ -36,11 +36,11 @@ IPHONE_EXTRA_DIRS = [
 # Universal iPhone 13 (4 GB RAM, A15 Bionic) compatible model profiles
 MODEL_PROFILES: dict[str, dict[str, Any]] = {
     "compact": {
-        "name": "Qwen2.5-1.5B-Instruct (Q3_K_M)",
-        "file": "qwen2.5-1.5b-instruct-q3_k_m.gguf",
-        "ram_mb": 1080,
-        "ctx_size": 2560,
-        "notes": "Universal default — tuned for normal iPhone 13 (4 GB RAM) & full A4 pages.",
+        "name": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
+        "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "ram_mb": 1250,
+        "ctx_size": 2048,
+        "notes": "Universal default — clean 4-bit math & Russian, fits normal iPhone 13 (4 GB RAM).",
     },
     "lite": {
         "name": "Qwen2.5-0.5B-Instruct (Q4_K_M)",

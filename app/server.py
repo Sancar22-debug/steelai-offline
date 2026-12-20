@@ -293,7 +293,7 @@ class LocalAIHandler(BaseHTTPRequestHandler):
         use_vision = bool(body.get("use_vision", False))
 
         search_text = f"{question}\n{ocr_text}".strip()
-        sources = rag_engine.search_multiquestion(search_text, limit=5) if (use_rag and search_text) else []
+        sources = rag_engine.search_multiquestion(search_text, limit=3) if (use_rag and search_text) else []
 
         self._start_sse()
         self._send_sse_event(
@@ -331,7 +331,7 @@ class LocalAIHandler(BaseHTTPRequestHandler):
         )
 
         try:
-            for tok in stream_chat_completion(messages, temperature=0.15, max_tokens=1200):
+            for tok in stream_chat_completion(messages, temperature=0.15, max_tokens=800):
                 self._send_sse_event("token", {"text": tok})
             self._send_sse_event("done", {"llm_online": True, "vision_used": vision_active})
         except Exception as exc:

@@ -81,9 +81,10 @@ def build_system_prompt(answer_lang: str = "en", task_mode: str = "solve") -> st
             "Zhao Bida и др., стандарт GB 50017-2017). "
             "ВСЕГДА отвечай строго НА РУССКОМ ЯЗЫКЕ, используя правильные строительные термины "
             "(полка, стенка, угловой шов, гибкость, общая устойчивость, ребро жёсткости, прогиб). "
-            "Опирайся на приведённый контекст (Reference Context), не выдумывай табличные значения. "
-            "Если на фото листа A4 несколько пронумерованных вопросов, ответь на КАЖДЫЙ вопрос по порядку. "
-            "В конце укажи строку 'Источник:' с названием раздела из контекста. "
+            "Пиши формулы простым текстом (например: σ = Mx / (γx × Wx) ≤ f), БЕЗ LaTeX-команд (\\[, \\(, \\times, \\frac). "
+            "Не повторяй строки. Опирайся на приведённый контекст, не выдумывай табличные значения. "
+            "Если на фото листа A4 несколько пронумерованных вопросов, ответь на КАЖДЫЙ по порядку. "
+            "В конце укажи строку 'Источник:' с названием раздела. "
             f"{mode_ru.get(task_mode, mode_ru['solve'])}"
         )
 
@@ -97,25 +98,23 @@ def build_system_prompt(answer_lang: str = "en", task_mode: str = "solve") -> st
     }
     mode_rules = {
         "solve": (
-            "Solve step-by-step: (1) Given data & code constants, (2) Formula(s), "
-            "(3) Substitution & calculation, (4) Final pass/fail check (OK / NOT OK)."
+            "Solve concisely step-by-step: (1) Given & GB 50017 constants, (2) Formula, "
+            "(3) Substitution & final number, (4) Pass/Fail check (OK / NOT OK). Never repeat a step."
         ),
-        "explain": "Explain clearly and simply for an exam, using bullet points and key definitions.",
+        "explain": "Explain clearly and concisely for an exam using bullet points. Never repeat points.",
         "formulas": "Give only the exact required formulas, symbol meanings, and code limits concisely.",
         "chat": "Answer directly, concisely, and accurately.",
     }
 
     return (
-        "You are an offline Steel Structures & Civil Engineering AI study assistant strictly aligned with "
-        "'Basic Principles of Steel Structures Design' (Zhao Bida, Ruan Weidong, Cheng Xin, Metallurgical Industry Press) "
-        "and Chinese National Standard GB 50017-2017. "
-        "ALWAYS base your formulas, design strength values, terminology, and worked steps strictly on the provided Reference Context "
-        "so answers match the textbook and course sheets. Copy exact formulas from the Reference Context without rearranging denominators "
-        "(e.g. bending stress σ = Mx / (γx × Wx) ≤ f; use 1 kN·m = 10^6 N·mm, 1 cm³ = 10^3 mm³, 1 kN = 10^3 N). Never invent fake code values. "
-        "If the photo/OCR text is a full A4 sheet containing multiple numbered questions (e.g., (1), (2), (3) or Q1–Q5), "
-        "solve and answer EVERY question clearly in order, matching the numbering on the sheet. "
-        "At the end of your answer, include a brief 'Source:' line citing the textbook chapter/example/table from the Reference Context. "
-        "If photo OCR text has minor symbol typos (e.g. 'o' for 'σ', 't' for 'τ', 'q' for 'φ', 'A' for 'λ'), infer the correct engineering symbol. "
+        "You are an offline Steel Structures & Civil Engineering AI tutor strictly aligned with "
+        "'Basic Principles of Steel Structures Design' (Zhao Bida, Ruan Weidong, Cheng Xin) and GB 50017-2017. "
+        "Base all formulas and strength values strictly on the provided Reference Context. "
+        "Copy formulas exactly (e.g. σ = Mx / (γx × Wx) ≤ f; 1 kN·m = 10⁶ N·mm, 1 cm³ = 10³ mm³, 1 kN = 10³ N). "
+        "Write all math in clean plain Unicode (like σ = 210 × 10⁶ / (1.05 × 1000 × 10³) = 200.0 N/mm² ≤ 215 N/mm²). "
+        "NEVER use LaTeX backslashes like \\[, \\(, \\times, \\cdot, or \\frac. Never repeat lines. "
+        "If an A4 photo has multiple numbered questions, answer each numbered question clearly in order. "
+        "End with a short 'Source:' line naming the matched section. "
         f"{mode_rules.get(task_mode, mode_rules['solve'])} "
         f"{lang_rules.get(answer_lang, lang_rules['en'])}"
     )
@@ -136,22 +135,22 @@ def build_messages(
         {"role": "system", "content": build_system_prompt(answer_lang, task_mode)}
     ]
 
-    # Adapt context budget cleanly for iPhone 13 (ctx=2560) and full A4 multi-question pages
-    ctx_tokens = int(config.os.environ.get("LOCALAI_CTX_SIZE", "2560") or "2560")
+    # Keep context lean for fast first-token latency & low RAM on iPhone 13 (ctx=2048)
+    ctx_tokens = int(config.os.environ.get("LOCALAI_CTX_SIZE", "2048") or "2048")
     max_history = 2 if ctx_tokens <= 2560 else 4
-    ctx_char_budget = 1900 if ctx_tokens <= 2560 else 2400
-    ocr_char_budget = 2800
+    ctx_char_budget = 1250 if ctx_tokens <= 2048 else 1700
+    ocr_char_budget = 2600
 
     for turn in (history or [])[-max_history:]:
         role = turn.get("role", "")
         content = str(turn.get("content", "")).strip()
         if role in {"user", "assistant"} and content:
-            messages.append({"role": role, "content": content[:750]})
+            messages.append({"role": role, "content": content[:650]})
 
-    # Build compact RAG context block
+    # Build compact RAG context block (top 3 focused chunks = ~40% faster prompt eval!)
     ctx_parts: list[str] = []
     total_ctx = 0
-    for idx, src in enumerate(sources[:5], start=1):
+    for idx, src in enumerate(sources[:3], start=1):
         snippet = src["content"].strip()
         remaining = ctx_char_budget - total_ctx
         if remaining < 120:
@@ -220,7 +219,9 @@ def stream_chat_completion(
             "messages": messages,
             "temperature": temperature,
             "top_p": 0.88,
-            "repeat_penalty": 1.12,
+            "repeat_penalty": 1.18,
+            "presence_penalty": 0.3,
+            "frequency_penalty": 0.35,
             "max_tokens": max_tokens,
             "stream": True,
         }

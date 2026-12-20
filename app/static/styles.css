@@ -569,6 +569,29 @@ html, body {
   color: #bae6fd;
 }
 
+.math-block {
+  background: #1a1c22;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 13px;
+  margin: 8px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  color: #dbeafe;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.math-inline {
+  background: rgba(77, 141, 255, 0.12);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13.5px;
+  color: #dbeafe;
+}
+
 .table-wrap {
   overflow-x: auto;
   margin: 10px 0;
@@ -637,10 +660,30 @@ html, body {
 
 /* ===== Floating Bottom Composer Pill ===== */
 .composer-dock {
+  position: relative;
   flex-shrink: 0;
   padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to top, var(--bg) 78%, transparent);
 }
+
+.scroll-down-btn {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+}
+
+.scroll-down-btn:hover { background: var(--hover); }
 
 .composer-pill {
   max-width: 740px;

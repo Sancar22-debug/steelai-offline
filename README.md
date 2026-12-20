@@ -14,7 +14,7 @@ Pre-loaded with your **Steel Structures Design (GB 50017-2017)** course pack —
 
 No model picking needed — `./setup.sh && ./start.sh` uses one universal, iPhone 13–safe setup that also runs great on newer iPhones:
 
-- **Default Model:** `Qwen2.5-1.5B-Instruct` (`Q3_K_M`, ~840 MB download, **~1.08 GB peak RAM**, `ctx=2560`, `q8_0` KV cache, `-j1` RAM-safe C++ compile so Swipterm never OOMs).
+- **Default Model:** `Qwen2.5-1.5B-Instruct` (`Q4_K_M`, ~1.04 GB download, **~1.25 GB peak RAM**, `ctx=2048`, `q8_0` KV cache, `-j1` RAM-safe C++ compile so Swipterm never OOMs).
 - **Automatic Safety Fallback:** If a VM has `< 1.5 GB` RAM, `setup.sh` automatically selects `Qwen2.5-0.5B-Instruct` (`Q4_K_M`, ~600 MB RAM).
 - **Full A4 Page OCR:** Captures up to **2400px** (~210 DPI on A4) with adaptive shadow-removal normalization (**Auto A4 Doc**) + Tesseract `--psm 3` automatic full-page layout reading + multi-question RAG splitting so an entire A4 exam/problem sheet is read and answered question-by-question in English, Russian, or Bilingual EN+RU.
 

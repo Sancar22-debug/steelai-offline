@@ -63,6 +63,8 @@
     useRag: true,
     visionReady: false,
     busy: false,
+    abortCtrl: null,
+    userScrolledUp: false,
     sessions: JSON.parse(localStorage.getItem("steelai_chats_v2") || "[]"),
     activeId: null,
     rawImage: null,
@@ -435,12 +437,44 @@
     e.target.value = "";
   });
 
+  // ===== Smart Non-Fighting Scroll + Stop/Send Toggle =====
+  const chatScrollEl = $("chat-scroll");
+  chatScrollEl.addEventListener("scroll", () => {
+    const distFromBottom = chatScrollEl.scrollHeight - chatScrollEl.scrollTop - chatScrollEl.clientHeight;
+    state.userScrolledUp = distFromBottom > 70;
+    $("btn-scroll-down").classList.toggle("hidden", !state.userScrolledUp);
+  });
+
+  $("btn-scroll-down").addEventListener("click", () => {
+    state.userScrolledUp = false;
+    $("btn-scroll-down").classList.add("hidden");
+    chatScrollEl.scrollTo({ top: chatScrollEl.scrollHeight, behavior: "smooth" });
+  });
+
+  function setGeneratingUI(active) {
+    state.busy = active;
+    const btn = $("btn-send");
+    if (active) {
+      btn.disabled = false;
+      btn.setAttribute("aria-label", "Stop");
+      btn.title = "Stop generating";
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>`;
+    } else {
+      state.abortCtrl = null;
+      btn.disabled = false;
+      btn.setAttribute("aria-label", "Send");
+      btn.title = "Send";
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>`;
+    }
+  }
+
   // ===== SSE Streaming & Chat =====
-  async function consumeSSE(url, payload, onEvent) {
+  async function consumeSSE(url, payload, onEvent, signal) {
     const resp = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      signal,
     });
     if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
     const reader = resp.body.getReader();
@@ -547,13 +581,17 @@
   }
 
   async function handleSubmit() {
-    if (state.busy) return;
+    if (state.busy) {
+      if (state.abortCtrl) state.abortCtrl.abort();
+      return;
+    }
     const question = qInput.value.trim();
     const hasPhoto = Boolean(state.rawImage);
     if (!question && !hasPhoto) return;
 
-    state.busy = true;
-    $("btn-send").disabled = true;
+    state.userScrolledUp = false;
+    state.abortCtrl = new AbortController();
+    setGeneratingUI(true);
 
     const thumb = hasPhoto ? $("preview-canvas").toDataURL("image/jpeg", 0.65) : null;
     const visionImg = hasPhoto && state.visionReady ? $("preview-canvas").toDataURL("image/jpeg", 0.8) : null;
@@ -561,7 +599,7 @@
 
     let ocrText = "";
     if (hasPhoto) {
-      $("composer-hint").textContent = "Reading photo with offline OCR…";
+      $("composer-hint").textContent = "Reading A4 photo with offline OCR…";
       try {
         ocrText = await runOCROnCanvas();
       } catch (err) {
@@ -586,6 +624,12 @@
     const aiUI = appendAIMessage("…");
     let fullText = "";
     let usedSources = [];
+    let rafPending = false;
+    const flushUI = () => {
+      rafPending = false;
+      aiUI.bodyEl.innerHTML = renderMarkdown(fullText);
+      scrollBottom();
+    };
 
     try {
       const historyForLLM = session.messages
@@ -608,63 +652,95 @@
               image_b64: visionImg,
             };
 
-      await consumeSSE(endpoint, payload, (ev, data) => {
-        if (ev === "sources") {
-          usedSources = data.sources || [];
-          renderSources(aiUI.sourcesEl, usedSources);
-        } else if (ev === "token") {
-          fullText += data.text || "";
-          aiUI.bodyEl.innerHTML = renderMarkdown(fullText);
-          scrollBottom();
-        } else if (ev === "error") {
-          fullText += `\n\n⚠️ ${data.error || "Error"}`;
-          aiUI.bodyEl.innerHTML = renderMarkdown(fullText);
-        }
-      });
+      await consumeSSE(
+        endpoint,
+        payload,
+        (ev, data) => {
+          if (ev === "sources") {
+            usedSources = data.sources || [];
+            renderSources(aiUI.sourcesEl, usedSources);
+          } else if (ev === "token") {
+            fullText += data.text || "";
+            if (!rafPending) {
+              rafPending = true;
+              requestAnimationFrame(flushUI);
+            }
+          } else if (ev === "error") {
+            fullText += `\n\n⚠️ ${data.error || "Error"}`;
+            flushUI();
+          }
+        },
+        state.abortCtrl.signal
+      );
 
+      flushUI();
       if (fullText.trim()) {
         session.messages.push({ role: "assistant", content: fullText, sources: usedSources });
         attachAIActions(aiUI.actionsEl, fullText);
         saveSessions();
       }
     } catch (err) {
-      aiUI.bodyEl.innerHTML = renderMarkdown("⚠️ " + err.message);
+      if (err.name === "AbortError") {
+        flushUI();
+        if (fullText.trim()) {
+          session.messages.push({ role: "assistant", content: fullText, sources: usedSources });
+          attachAIActions(aiUI.actionsEl, fullText);
+          saveSessions();
+        }
+      } else {
+        aiUI.bodyEl.innerHTML = renderMarkdown("⚠️ " + err.message);
+      }
     } finally {
-      state.busy = false;
-      $("btn-send").disabled = false;
+      setGeneratingUI(false);
       $("composer-hint").textContent = "100% Offline • GB 50017 Notes + OCR + Russian/English";
     }
   }
 
   async function runTranslateInChat(text, targetLang, label) {
     if (state.busy) return;
-    state.busy = true;
-    $("btn-send").disabled = true;
+    state.userScrolledUp = false;
+    state.abortCtrl = new AbortController();
+    setGeneratingUI(true);
 
     const session = getActiveSession();
     session.messages.push({ role: "user", content: label });
     appendUserMessage(label);
     const aiUI = appendAIMessage("…");
     let fullText = "";
+    let rafPending = false;
+    const flushUI = () => {
+      rafPending = false;
+      aiUI.bodyEl.innerHTML = renderMarkdown(fullText);
+      scrollBottom();
+    };
 
     try {
-      await consumeSSE("/api/translate", { text, target_lang: targetLang }, (ev, data) => {
-        if (ev === "token") {
-          fullText += data.text || "";
-          aiUI.bodyEl.innerHTML = renderMarkdown(fullText);
-          scrollBottom();
-        }
-      });
+      await consumeSSE(
+        "/api/translate",
+        { text, target_lang: targetLang },
+        (ev, data) => {
+          if (ev === "token") {
+            fullText += data.text || "";
+            if (!rafPending) {
+              rafPending = true;
+              requestAnimationFrame(flushUI);
+            }
+          }
+        },
+        state.abortCtrl.signal
+      );
+      flushUI();
       if (fullText.trim()) {
         session.messages.push({ role: "assistant", content: fullText, sources: [] });
         attachAIActions(aiUI.actionsEl, fullText);
         saveSessions();
       }
     } catch (err) {
-      aiUI.bodyEl.innerHTML = renderMarkdown("⚠️ " + err.message);
+      if (err.name !== "AbortError") {
+        aiUI.bodyEl.innerHTML = renderMarkdown("⚠️ " + err.message);
+      }
     } finally {
-      state.busy = false;
-      $("btn-send").disabled = false;
+      setGeneratingUI(false);
     }
   }
 
@@ -826,9 +902,9 @@
   }
 
   // ===== Helpers =====
-  function scrollBottom() {
-    const sc = $("chat-scroll");
-    sc.scrollTop = sc.scrollHeight;
+  function scrollBottom(force = false) {
+    if (!force && state.userScrolledUp) return;
+    chatScrollEl.scrollTop = chatScrollEl.scrollHeight;
   }
 
   function escapeHtml(s) {
@@ -839,15 +915,71 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Convert raw LaTeX expressions into clean, human-readable Unicode engineering math
+  function prettyMath(raw) {
+    let s = String(raw || "");
+    // Fractions & roots (nested up to 2 levels)
+    for (let k = 0; k < 2; k++) {
+      s = s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "($1) / ($2)");
+      s = s.replace(/\\sqrt\s*\{([^{}]+)\}/g, "√($1)");
+      s = s.replace(/\\text\s*\{([^{}]+)\}/g, "$1");
+      s = s.replace(/\\mathrm\s*\{([^{}]+)\}/g, "$1");
+    }
+    const map = [
+      [/\\times/g, "×"],
+      [/\\cdot/g, "·"],
+      [/\\pm/g, "±"],
+      [/\\le(?:q)?/g, "≤"],
+      [/\\ge(?:q)?/g, "≥"],
+      [/\\neq/g, "≠"],
+      [/\\approx/g, "≈"],
+      [/\\sigma/g, "σ"],
+      [/\\tau/g, "τ"],
+      [/\\varphi|\\phi/g, "φ"],
+      [/\\lambda/g, "λ"],
+      [/\\gamma/g, "γ"],
+      [/\\beta/g, "β"],
+      [/\\alpha/g, "α"],
+      [/\\eta/g, "η"],
+      [/\\mu/g, "μ"],
+      [/\\varepsilon|\\epsilon/g, "ε"],
+      [/\\pi/g, "π"],
+      [/\\Delta/g, "Δ"],
+      [/\\Sigma|\\sum/g, "Σ"],
+      [/\\left|\\right/g, ""],
+      [/\\,|\\;|\\:|\\!/g, " "],
+      [/\^2\b/g, "²"],
+      [/\^3\b/g, "³"],
+      [/\^4\b/g, "⁴"],
+      [/\^6\b/g, "⁶"],
+      [/\^\{2\}/g, "²"],
+      [/\^\{3\}/g, "³"],
+      [/\^\{4\}/g, "⁴"],
+      [/\^\{6\}/g, "⁶"],
+      [/\{([A-Za-z0-9_]+)\}/g, "$1"],
+    ];
+    for (const [re, rep] of map) s = s.replace(re, rep);
+    return s.replace(/\s{2,}/g, " ").trim();
+  }
+
   function renderMarkdown(md) {
-    const lines = escapeHtml(md || "").split("\n");
+    // 1. Pre-convert multi-line display math blocks (\[ ... \] and $$ ... $$) into placeholder tokens
+    const mathBlocks = [];
+    let normalized = String(md || "").replace(/\\\[([\s\S]*?)\\\]|\$\$([\s\S]*?)\$\$/g, (_, a, b) => {
+      const idx = mathBlocks.length;
+      mathBlocks.push(prettyMath(a !== undefined ? a : b));
+      return `\n@@MATHBLOCK_${idx}@@\n`;
+    });
+
+    const lines = escapeHtml(normalized).split("\n");
     let html = "";
     let inList = false;
     let i = 0;
+
     const inline = (t) =>
       t
-        .replace(/\\\[(.*?)\\\]/g, "<code>$1</code>")
-        .replace(/\\\((.*?)\\\)/g, "<code>$1</code>")
+        .replace(/\\\(([\s\S]*?)\\\)/g, (_, m) => `<span class="math-inline">${prettyMath(m)}</span>`)
+        .replace(/\$([^$\n]+)\$/g, (_, m) => `<span class="math-inline">${prettyMath(m)}</span>`)
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/_([^_]+)_/g, "<em>$1</em>");
@@ -862,6 +994,14 @@
     while (i < lines.length) {
       const line = lines[i].trimEnd();
       const trimmed = line.trim();
+
+      const mb = /^@@MATHBLOCK_(\d+)@@$/.exec(trimmed);
+      if (mb) {
+        closeList();
+        html += `<div class="math-block">${escapeHtml(mathBlocks[Number(mb[1])] || "")}</div>`;
+        i++;
+        continue;
+      }
 
       // Markdown table block
       if (
@@ -892,9 +1032,9 @@
         continue;
       }
 
-      if (/^#{1,3}\s+/.test(trimmed)) {
+      if (/^#{1,4}\s+/.test(trimmed)) {
         closeList();
-        html += `<p><strong>${inline(trimmed.replace(/^#{1,3}\s+/, ""))}</strong></p>`;
+        html += `<p><strong>${inline(trimmed.replace(/^#{1,4}\s+/, ""))}</strong></p>`;
       } else if (/^[-*•]\s+/.test(trimmed)) {
         if (!inList) {
           html += "<ul>";

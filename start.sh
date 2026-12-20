@@ -61,18 +61,24 @@ fi
 MEM_TOTAL_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 3072000)
 MEM_TOTAL_MB=$((MEM_TOTAL_KB / 1024))
 CPU_CORES=$(nproc 2>/dev/null || echo 4)
-# Leave 1–2 cores free so iPhone Safari + OS stay snappy
-THREADS=$((CPU_CORES > 4 ? 4 : CPU_CORES))
+# Optimize speed: use up to 8 threads on laptops/desktops, 4 on 6-core iPhone A15 (with full batch threads!)
+if [[ "$CPU_CORES" -ge 8 ]]; then
+  THREADS=8
+  THREADS_BATCH="$CPU_CORES"
+else
+  THREADS=$((CPU_CORES > 4 ? 4 : CPU_CORES))
+  THREADS_BATCH="$CPU_CORES"
+fi
 [[ "$THREADS" -lt 2 ]] && THREADS=2
 
-# Auto-pick downloaded model safely (prefers iPhone 13 universal compact Q3_K_M)
+# Auto-pick downloaded model safely (prefers clean 4-bit Q4_K_M)
 if [[ "$VISION_MODE" -eq 0 && -z "$PROFILE" ]]; then
-  if [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf" ]]; then
+  if [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ]]; then
     PROFILE="compact"
+  elif [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf" ]]; then
+    PROFILE="compact_q3"
   elif [[ -f "$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]]; then
     PROFILE="lite"
-  elif [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ]]; then
-    PROFILE="balanced"
   else
     PROFILE="compact"
   fi
@@ -103,9 +109,10 @@ export LOCALAI_PROFILE="${PROFILE:-vision}"
 if [[ "$RAG_ONLY" -eq 0 ]]; then
   MODEL_PATH=""
   MMPROJ_ARGS=()
-  CTX_SIZE=2560
-  BATCH_SIZE=128
-  UBATCH_SIZE=64
+  CTX_SIZE=2048
+  BATCH_SIZE=256
+  UBATCH_SIZE=128
+  [[ "$MEM_TOTAL_MB" -lt 2600 ]] && BATCH_SIZE=128 && UBATCH_SIZE=64
 
   if [[ "$VISION_MODE" -eq 1 ]]; then
     export LOCALAI_MODE="vision"
@@ -123,11 +130,11 @@ if [[ "$RAG_ONLY" -eq 0 ]]; then
       lite)
         MODEL_PATH="$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
         ;;
-      compact)
-        MODEL_PATH="$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf"
-        ;;
-      balanced)
+      compact|balanced)
         MODEL_PATH="$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+        ;;
+      compact_q3)
+        MODEL_PATH="$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf"
         ;;
       pro)
         MODEL_PATH="$ROOT_DIR/models/qwen2.5-3b-instruct-q4_k_m.gguf"
@@ -160,6 +167,7 @@ if [[ "$RAG_ONLY" -eq 0 ]]; then
       --batch-size "$BATCH_SIZE" \
       --ubatch-size "$UBATCH_SIZE" \
       --threads "$THREADS" \
+      --threads-batch "$THREADS_BATCH" \
       --cache-type-k q8_0 \
       --cache-type-v q8_0 \
       --parallel 1 \

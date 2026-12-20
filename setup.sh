@@ -193,8 +193,8 @@ if [[ "$SKIP_MODEL" -eq 0 ]]; then
       ;;
     compact)
       download_file \
-        "${HF_BASE}/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q3_k_m.gguf" \
-        "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf"
+        "${HF_BASE}/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf" \
+        "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
       ;;
     balanced)
       download_file \
