@@ -61,10 +61,14 @@ def resolve_tesseract_lang(requested: str, available: list[str]) -> str:
 def run_ocr_image_bytes(
     image_bytes: bytes,
     lang: str = "eng+rus",
-    psm: int = 6,
+    psm: int = 3,
     suffix: str = ".png",
 ) -> dict[str, Any]:
-    """Run native Tesseract OCR on raw image bytes."""
+    """
+    Run native Tesseract OCR on raw image bytes.
+    Defaults to PSM 3 (full A4 automatic page layout segmentation) and automatically
+    falls back to PSM 6 if the image is a tight single-block crop with sparse output.
+    """
     caps = get_ocr_capabilities()
     if not caps["tesseract"]:
         return {
@@ -76,35 +80,43 @@ def run_ocr_image_bytes(
         }
 
     lang_used = resolve_tesseract_lang(lang, caps["languages"])
-    psm_clamped = psm if psm in {3, 4, 6, 11, 12} else 6
+    psm_primary = psm if psm in {3, 4, 6, 11, 12} else 3
 
-    t0 = time.monotonic()
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
-        tmp.write(image_bytes)
-        tmp.flush()
+    def _run_once(tmp_path: str, mode: int) -> subprocess.CompletedProcess[str]:
         cmd = [
             "tesseract",
-            tmp.name,
+            tmp_path,
             "stdout",
             "-l",
             lang_used,
             "--oem",
             "1",
             "--psm",
-            str(psm_clamped),
+            str(mode),
+            "-c",
+            "preserve_interword_spaces=1",
         ]
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
+
+    t0 = time.monotonic()
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
+        tmp.write(image_bytes)
+        tmp.flush()
         try:
-            proc = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=45,
-                check=False,
-            )
+            proc = _run_once(tmp.name, psm_primary)
+            cleaned = _clean_ocr_text(proc.stdout) if proc.returncode == 0 else ""
+            # Fallback to PSM 6 if full-page auto segmentation missed a tiny cropped snippet
+            if proc.returncode == 0 and len(cleaned) < 25 and psm_primary != 6:
+                proc2 = _run_once(tmp.name, 6)
+                if proc2.returncode == 0:
+                    cleaned2 = _clean_ocr_text(proc2.stdout)
+                    if len(cleaned2) > len(cleaned):
+                        cleaned = cleaned2
+                        proc = proc2
         except subprocess.TimeoutExpired:
             return {
                 "ok": False,
-                "error": "OCR timed out (>45s). Try cropping or reducing image size.",
+                "error": "OCR timed out (>60s). Try cropping closer or checking lighting.",
                 "text": "",
                 "lang_used": lang_used,
                 "duration_ms": int((time.monotonic() - t0) * 1000),
@@ -121,7 +133,6 @@ def run_ocr_image_bytes(
             "duration_ms": elapsed_ms,
         }
 
-    cleaned = _clean_ocr_text(proc.stdout)
     return {
         "ok": True,
         "text": cleaned,

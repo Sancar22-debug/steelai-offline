@@ -279,7 +279,8 @@
     const swapped = rot === 90 || rot === 270;
     const rawW = swapped ? img.height : img.width;
     const rawH = swapped ? img.width : img.height;
-    const scale = Math.min(1, 1600 / Math.max(rawW, rawH));
+    // 2400px preserves ~205-220 DPI across a full A4 page for crisp small formulas & subscripts
+    const scale = Math.min(1, 2400 / Math.max(rawW, rawH));
     const fullW = Math.max(1, Math.round(rawW * scale));
     const fullH = Math.max(1, Math.round(rawH * scale));
 
@@ -306,14 +307,58 @@
 
     const filter = $("filter-mode").value;
     const contrastPct = Number($("sl-contrast").value) / 100;
-    if (filter !== "orig") {
+    if (filter === "doc") {
+      // Fast 2D Integral-Image Adaptive Background Normalization for full A4 pages:
+      // removes uneven room shadows & lamp glare so every corner of an A4 sheet stays sharp!
+      const imgData = ctx.getImageData(0, 0, sw, sh);
+      const d = imgData.data;
+      const n = sw * sh;
+      const gray = new Uint8Array(n);
+      const integ = new Float64Array((sw + 1) * (sh + 1));
+      for (let y = 0; y < sh; y++) {
+        let rowSum = 0;
+        const rowOff = y * sw;
+        const iOff = (y + 1) * (sw + 1);
+        const pOff = y * (sw + 1);
+        for (let x = 0; x < sw; x++) {
+          const p = (rowOff + x) * 4;
+          const g = (0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]) | 0;
+          gray[rowOff + x] = g;
+          rowSum += g;
+          integ[iOff + x + 1] = integ[pOff + x + 1] + rowSum;
+        }
+      }
+      const r = Math.max(16, Math.round(Math.min(sw, sh) * 0.025));
+      for (let y = 0; y < sh; y++) {
+        const y1 = Math.max(0, y - r);
+        const y2 = Math.min(sh - 1, y + r);
+        const rowOff = y * sw;
+        for (let x = 0; x < sw; x++) {
+          const x1 = Math.max(0, x - r);
+          const x2 = Math.min(sw - 1, x + r);
+          const area = (x2 - x1 + 1) * (y2 - y1 + 1);
+          const sum =
+            integ[(y2 + 1) * (sw + 1) + (x2 + 1)] -
+            integ[y1 * (sw + 1) + (x2 + 1)] -
+            integ[(y2 + 1) * (sw + 1) + x1] +
+            integ[y1 * (sw + 1) + x1];
+          const localMean = sum / area;
+          // Normalize illumination relative to local paper background, preserving crisp text strokes
+          let v = localMean > 10 ? (gray[rowOff + x] / localMean) * 238 : gray[rowOff + x];
+          v = (v - 185) * (contrastPct * 1.45) + 185;
+          v = v > 228 ? 255 : v < 30 ? 0 : Math.max(0, Math.min(255, v));
+          const p = (rowOff + x) * 4;
+          d[p] = d[p + 1] = d[p + 2] = v;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } else if (filter !== "orig") {
       const imgData = ctx.getImageData(0, 0, sw, sh);
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
         let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
         g = (g - 128) * contrastPct + 128;
-        if (filter === "doc") g = g > 142 ? 255 : g < 95 ? 0 : g;
-        else if (filter === "contrast") g = Math.max(0, Math.min(255, (g - 128) * 1.25 + 128));
+        if (filter === "contrast") g = Math.max(0, Math.min(255, (g - 128) * 1.25 + 128));
         else g = Math.max(0, Math.min(255, g));
         d[i] = d[i + 1] = d[i + 2] = g;
       }
@@ -362,7 +407,7 @@
     const res = await fetch("/api/ocr", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ image_b64: dataUrl, lang: $("ocr-lang").value, psm: 6 }),
+      body: JSON.stringify({ image_b64: dataUrl, lang: $("ocr-lang").value, psm: 3 }),
     });
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || "OCR failed");

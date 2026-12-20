@@ -10,17 +10,13 @@ Pre-loaded with your **Steel Structures Design (GB 50017-2017)** course pack —
 
 ---
 
-## Hardware Auto-Sizing (iPhone 13 4 GB → 6 GB/8 GB Pro)
+## Built for Normal iPhone 13 (4 GB RAM, A15 Bionic) — Zero Configuration
 
-`./setup.sh` **automatically reads your Swipterm VM RAM** and chooses the safest compile jobs (`-j1` on 4 GB iPhone 13, `-j2` on 6 GB iPhones) and model size so it never OOMs:
+No model picking needed — `./setup.sh && ./start.sh` uses one universal, iPhone 13–safe setup that also runs great on newer iPhones:
 
-| Target Device | Swipterm VM RAM | Auto Profile | Local Model | Peak RAM |
-| :--- | :--- | :--- | :--- | :--- |
-| **iPhone 13 (standard, A15, 4 GB RAM)** | **~1.8–2.5 GiB (0 swap)** | **`compact`** | `Qwen2.5-1.5B-Instruct` (`Q3_K_M`, ~840 MB) | **~1.05 GB** |
-| Tight VM / iPhone 13 if VM < 1.8 GB | `< 1.8 GiB` | **`lite`** | `Qwen2.5-0.5B-Instruct` (`Q4_K_M`, ~400 MB) | **~0.58 GB** |
-| **iPhone 12 Pro / 13 Pro / 14 (6 GB RAM)** | **~2.6–3.7 GiB (0 swap)** | **`balanced`** | `Qwen2.5-1.5B-Instruct` (`Q4_K_M`, ~1.05 GB) | **~1.40 GB** |
-| **Stronger iPhone (8 GB+ RAM) / Laptop** | `≥ 3.8 GiB` | **`pro`** | `Qwen2.5-3B-Instruct` (`Q4_K_M`, ~1.95 GB) | **~2.40 GB** |
-| Diagram / Handwriting Mode | `≥ 2.0 GiB` | `--vision` | `SmolVLM-500M-Instruct` (`Q8_0` + mmproj) | **~0.90 GB** |
+- **Default Model:** `Qwen2.5-1.5B-Instruct` (`Q3_K_M`, ~840 MB download, **~1.08 GB peak RAM**, `ctx=2560`, `q8_0` KV cache, `-j1` RAM-safe C++ compile so Swipterm never OOMs).
+- **Automatic Safety Fallback:** If a VM has `< 1.5 GB` RAM, `setup.sh` automatically selects `Qwen2.5-0.5B-Instruct` (`Q4_K_M`, ~600 MB RAM).
+- **Full A4 Page OCR:** Captures up to **2400px** (~210 DPI on A4) with adaptive shadow-removal normalization (**Auto A4 Doc**) + Tesseract `--psm 3` automatic full-page layout reading + multi-question RAG splitting so an entire A4 exam/problem sheet is read and answered question-by-question in English, Russian, or Bilingual EN+RU.
 
 > **Why zero pip wheels?** Swipterm runs **Python 3.15**, where compiled wheels (`llama-cpp-python`, `onnxruntime`, `numpy`) frequently break. This project uses **100% Python standard library** + native `dnf` packages (`tesseract`, `poppler-utils`) + locally compiled `llama-server` (`-j2` RAM-safe build).
 

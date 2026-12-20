@@ -24,7 +24,7 @@ LLM_HOST = os.environ.get("LLAMA_HOST", "127.0.0.1")
 LLM_PORT = int(os.environ.get("LLAMA_PORT", "8081"))
 LLM_BASE_URL = f"http://{LLM_HOST}:{LLM_PORT}"
 LLM_MODE = os.environ.get("LOCALAI_MODE", "text")  # "text" or "vision"
-LLM_PROFILE = os.environ.get("LOCALAI_PROFILE", "balanced")
+LLM_PROFILE = os.environ.get("LOCALAI_PROFILE", "compact")
 
 # Standard Swipterm iPhone folder conventions
 IPHONE_EXTRA_DIRS = [
@@ -33,35 +33,21 @@ IPHONE_EXTRA_DIRS = [
     Path("/home/iphone/files/inbox"),
 ]
 
-# Model profiles auto-tuned across iPhones (4 GB iPhone 13 -> 6 GB Pro -> 8 GB+ Pro/Laptop)
+# Universal iPhone 13 (4 GB RAM, A15 Bionic) compatible model profiles
 MODEL_PROFILES: dict[str, dict[str, Any]] = {
-    "lite": {
-        "name": "Qwen2.5-0.5B-Instruct (Q4_K_M)",
-        "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
-        "ram_mb": 580,
-        "ctx_size": 2048,
-        "notes": "Ultra-safe (~0.58 GB RAM). For tight Swipterm VMs (<1.8 GB) or instant replies.",
-    },
     "compact": {
         "name": "Qwen2.5-1.5B-Instruct (Q3_K_M)",
         "file": "qwen2.5-1.5b-instruct-q3_k_m.gguf",
-        "ram_mb": 1050,
-        "ctx_size": 2048,
-        "notes": "Tuned for standard iPhone 13 (4 GB device RAM / ~2.0 GB Swipterm VM, A15 Bionic).",
+        "ram_mb": 1080,
+        "ctx_size": 2560,
+        "notes": "Universal default — tuned for normal iPhone 13 (4 GB RAM) & full A4 pages.",
     },
-    "balanced": {
-        "name": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
-        "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        "ram_mb": 1400,
-        "ctx_size": 3072,
-        "notes": "Tuned for 6 GB iPhones (iPhone 12 Pro / 13 Pro / 14, ~3.0 GB Swipterm VM).",
-    },
-    "pro": {
-        "name": "Qwen2.5-3B-Instruct (Q4_K_M)",
-        "file": "qwen2.5-3b-instruct-q4_k_m.gguf",
-        "ram_mb": 2400,
-        "ctx_size": 3072,
-        "notes": "For stronger iPhones (8 GB+ RAM / >=4 GB VM) or laptops. Best math & RU.",
+    "lite": {
+        "name": "Qwen2.5-0.5B-Instruct (Q4_K_M)",
+        "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ram_mb": 600,
+        "ctx_size": 2560,
+        "notes": "Automatic fallback if Swipterm VM RAM is under 1.5 GB.",
     },
     "vision": {
         "name": "SmolVLM-500M-Instruct (Q8_0 Vision)",
@@ -69,7 +55,7 @@ MODEL_PROFILES: dict[str, dict[str, Any]] = {
         "mmproj": "mmproj-SmolVLM-500M-Instruct-Q8_0.gguf",
         "ram_mb": 900,
         "ctx_size": 2048,
-        "notes": "Direct image/diagram/handwriting understanding (~0.9 GB RAM).",
+        "notes": "Optional direct diagram/handwriting vision mode (~0.9 GB RAM).",
     },
 }
 
@@ -105,14 +91,10 @@ def get_memory_info() -> dict[str, Any]:
     avail_mb = round(info.get("MemAvailable", info.get("MemFree", 0)) / 1024)
     swap_mb = round(info.get("SwapTotal", 0) / 1024)
 
-    if total_mb and total_mb < 1800:
+    if total_mb and total_mb < 1500:
         recommended = "lite"
-    elif total_mb and total_mb < 2600:
-        recommended = "compact"
-    elif total_mb and total_mb < 3800:
-        recommended = "balanced"
     else:
-        recommended = "pro"
+        recommended = "compact"
 
     return {
         "total_mb": total_mb,

@@ -464,6 +464,35 @@ class LocalRAG:
         ranked = sorted(results.values(), key=lambda x: x["score"], reverse=True)
         return ranked[:limit]
 
+    def search_multiquestion(self, text: str, limit: int = 5) -> list[dict[str, Any]]:
+        """
+        Smart RAG retrieval for full A4 sheets containing multiple numbered questions.
+        Splits by question headers ((1), 1., Q1, Problem 1) and merges top matches across all topics.
+        """
+        raw = (text or "").strip()
+        if not raw:
+            return []
+
+        parts = re.split(
+            r"(?m)(?=^\s*(?:\(\d+\)|Q\d+[.:)]|\d+[.)]\s|Problem\s+\d+|Example\s+\d+))",
+            raw,
+        )
+        segments = [p.strip() for p in parts if len(p.strip()) >= 18]
+        if len(segments) <= 1:
+            return self.search(raw, limit=limit)
+
+        merged: dict[int, dict[str, Any]] = {}
+        # Always include an overall query plus per-question queries (up to 5 questions)
+        queries = [raw[:600]] + [seg[:400] for seg in segments[:5]]
+        per_q_limit = max(2, limit // 2)
+        for q in queries:
+            for hit in self.search(q, limit=per_q_limit):
+                cid = hit["chunk_id"]
+                if cid not in merged or hit["score"] > merged[cid]["score"]:
+                    merged[cid] = hit
+        ranked = sorted(merged.values(), key=lambda x: x["score"], reverse=True)
+        return ranked[:limit]
+
     def list_documents(self) -> list[dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute(

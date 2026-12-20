@@ -52,6 +52,19 @@ class TestSteelAIOffline(unittest.TestCase):
         combined_b = " ".join(h["content"].lower() for h in hits_bolt)
         self.assertTrue("friction" in combined_b or "pretension" in combined_b or "фрикцион" in combined_b)
 
+    def test_multiquestion_a4_rag_merges_topics(self) -> None:
+        self.engine.reindex_all(force=True)
+        a4_page = (
+            "(1) What are the stresses in flange-to-web fillet welds of a plate girder?\n"
+            "(2) How do high-strength friction-type bolts transfer load vs bearing-type bolts?\n"
+            "(3) Write the in-plane stability equation for a beam-column with beta_mx."
+        )
+        hits = self.engine.search_multiquestion(a4_page, limit=5)
+        self.assertGreaterEqual(len(hits), 3)
+        joined = " ".join(h["content"].lower() for h in hits)
+        self.assertTrue("fillet" in joined or "weld" in joined)
+        self.assertTrue("friction" in joined or "bolt" in joined)
+
     def test_ocr_on_rendered_example_page_or_synthetic(self) -> None:
         caps = ocr.get_ocr_capabilities()
         if not caps["tesseract"]:

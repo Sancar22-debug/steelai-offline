@@ -64,30 +64,16 @@ CPU_CORES=$(nproc 2>/dev/null || echo 4)
 THREADS=$((CPU_CORES > 4 ? 4 : CPU_CORES))
 [[ "$THREADS" -lt 2 ]] && THREADS=2
 
-# Auto-pick downloaded model safely based on available VM RAM
+# Auto-pick downloaded model safely (prefers iPhone 13 universal compact Q3_K_M)
 if [[ "$VISION_MODE" -eq 0 && -z "$PROFILE" ]]; then
-  if [[ "$MEM_TOTAL_MB" -lt 2600 ]]; then
-    if [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf" ]]; then
-      PROFILE="compact"
-    elif [[ -f "$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]]; then
-      PROFILE="lite"
-    elif [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ]]; then
-      PROFILE="balanced"
-    else
-      PROFILE="compact"
-    fi
+  if [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf" ]]; then
+    PROFILE="compact"
+  elif [[ -f "$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]]; then
+    PROFILE="lite"
+  elif [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ]]; then
+    PROFILE="balanced"
   else
-    if [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf" ]]; then
-      PROFILE="balanced"
-    elif [[ -f "$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf" ]]; then
-      PROFILE="compact"
-    elif [[ -f "$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]]; then
-      PROFILE="lite"
-    elif [[ -f "$ROOT_DIR/models/qwen2.5-3b-instruct-q4_k_m.gguf" ]]; then
-      PROFILE="pro"
-    else
-      PROFILE="balanced"
-    fi
+    PROFILE="compact"
   fi
 fi
 
@@ -116,15 +102,9 @@ export LOCALAI_PROFILE="${PROFILE:-vision}"
 if [[ "$RAG_ONLY" -eq 0 ]]; then
   MODEL_PATH=""
   MMPROJ_ARGS=()
-  CTX_SIZE=3072
-  BATCH_SIZE=256
-  UBATCH_SIZE=128
-
-  if [[ "$MEM_TOTAL_MB" -lt 2600 ]]; then
-    CTX_SIZE=2048
-    BATCH_SIZE=128
-    UBATCH_SIZE=64
-  fi
+  CTX_SIZE=2560
+  BATCH_SIZE=128
+  UBATCH_SIZE=64
 
   if [[ "$VISION_MODE" -eq 1 ]]; then
     export LOCALAI_MODE="vision"
@@ -141,21 +121,15 @@ if [[ "$RAG_ONLY" -eq 0 ]]; then
     case "$PROFILE" in
       lite)
         MODEL_PATH="$ROOT_DIR/models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
-        CTX_SIZE=2048
         ;;
       compact)
         MODEL_PATH="$ROOT_DIR/models/qwen2.5-1.5b-instruct-q3_k_m.gguf"
-        CTX_SIZE=2048
         ;;
       balanced)
         MODEL_PATH="$ROOT_DIR/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
         ;;
       pro)
         MODEL_PATH="$ROOT_DIR/models/qwen2.5-3b-instruct-q4_k_m.gguf"
-        if [[ "$MEM_TOTAL_MB" -lt 3800 ]]; then
-          echo "[!] WARNING: Running 3B model on ${MEM_TOTAL_MB} MB VM RAM — reducing ctx-size to 2048 for safety."
-          CTX_SIZE=2048
-        fi
         ;;
       *)
         echo "[ERROR] Unknown profile: $PROFILE"

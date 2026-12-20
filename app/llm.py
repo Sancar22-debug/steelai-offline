@@ -88,6 +88,8 @@ def build_system_prompt(answer_lang: str = "en", task_mode: str = "solve") -> st
         "and Chinese National Standard GB 50017-2017. "
         "ALWAYS base your formulas, design strength values, terminology, and worked steps on the provided Reference Context "
         "so answers match the textbook and course sheets. Never invent fake code values. "
+        "If the photo/OCR text is a full A4 sheet containing multiple numbered questions (e.g., (1), (2), (3) or Q1–Q5), "
+        "solve and answer EVERY question clearly in order, matching the numbering on the sheet. "
         "At the end of your answer, include a brief 'Source:' line citing the textbook chapter/example/table from the Reference Context. "
         "If photo OCR text has minor symbol typos (e.g. 'o' for 'σ', 't' for 'τ', 'q' for 'φ', 'A' for 'λ'), infer the correct engineering symbol. "
         f"{mode_rules.get(task_mode, mode_rules['solve'])} "
@@ -110,10 +112,11 @@ def build_messages(
         {"role": "system", "content": build_system_prompt(answer_lang, task_mode)}
     ]
 
-    # Adapt context budget cleanly for 2048-token (4 GB iPhone 13) vs 3072-token (6 GB+ iPhone)
-    ctx_tokens = int(config.os.environ.get("LOCALAI_CTX_SIZE", "3072") or "3072")
-    max_history = 2 if ctx_tokens <= 2048 else 4
-    ctx_char_budget = 1450 if ctx_tokens <= 2048 else 2200
+    # Adapt context budget cleanly for iPhone 13 (ctx=2560) and full A4 multi-question pages
+    ctx_tokens = int(config.os.environ.get("LOCALAI_CTX_SIZE", "2560") or "2560")
+    max_history = 2 if ctx_tokens <= 2560 else 4
+    ctx_char_budget = 1900 if ctx_tokens <= 2560 else 2400
+    ocr_char_budget = 2800
 
     for turn in (history or [])[-max_history:]:
         role = turn.get("role", "")
@@ -124,7 +127,7 @@ def build_messages(
     # Build compact RAG context block
     ctx_parts: list[str] = []
     total_ctx = 0
-    for idx, src in enumerate(sources[:4], start=1):
+    for idx, src in enumerate(sources[:5], start=1):
         snippet = src["content"].strip()
         remaining = ctx_char_budget - total_ctx
         if remaining < 120:
@@ -139,11 +142,13 @@ def build_messages(
     if ctx_parts:
         user_sections.append("=== REFERENCE CONTEXT (LOCAL KNOWLEDGE BASE) ===\n" + "\n\n".join(ctx_parts))
     if ocr_text.strip():
-        user_sections.append("=== EXTRACTED PHOTO OCR TEXT ===\n" + ocr_text.strip()[:1600])
+        user_sections.append("=== EXTRACTED A4 PHOTO OCR TEXT ===\n" + ocr_text.strip()[:ocr_char_budget])
     if question.strip():
         user_sections.append("=== USER QUESTION ===\n" + question.strip())
     elif ocr_text.strip():
-        user_sections.append("=== USER QUESTION ===\nSolve or explain the problem shown in the extracted OCR text above.")
+        user_sections.append(
+            "=== USER QUESTION ===\nSolve and answer all questions shown in the extracted A4 page text above clearly in order."
+        )
 
     combined_text = "\n\n".join(user_sections)
 

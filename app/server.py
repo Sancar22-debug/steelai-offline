@@ -227,7 +227,7 @@ class LocalAIHandler(BaseHTTPRequestHandler):
             return
 
         lang = str(body.get("lang", "eng+rus"))
-        psm = int(body.get("psm", 6) or 6)
+        psm = int(body.get("psm", 3) or 3)
         result = run_ocr_image_bytes(img_bytes, lang=lang, psm=psm, suffix=ext)
         self._send_json(result, status=200 if result.get("ok") else 500)
 
@@ -293,7 +293,7 @@ class LocalAIHandler(BaseHTTPRequestHandler):
         use_vision = bool(body.get("use_vision", False))
 
         search_text = f"{question}\n{ocr_text}".strip()
-        sources = rag_engine.search(search_text, limit=4) if (use_rag and search_text) else []
+        sources = rag_engine.search_multiquestion(search_text, limit=5) if (use_rag and search_text) else []
 
         self._start_sse()
         self._send_sse_event(
@@ -331,7 +331,7 @@ class LocalAIHandler(BaseHTTPRequestHandler):
         )
 
         try:
-            for tok in stream_chat_completion(messages, temperature=0.2, max_tokens=950):
+            for tok in stream_chat_completion(messages, temperature=0.2, max_tokens=1200):
                 self._send_sse_event("token", {"text": tok})
             self._send_sse_event("done", {"llm_online": True, "vision_used": vision_active})
         except Exception as exc:
@@ -369,7 +369,7 @@ class LocalAIHandler(BaseHTTPRequestHandler):
         prompt = (
             f"Translate this Steel Structures text accurately into "
             f"{'Russian (Русский)' if target_lang == 'ru' else 'English'}. "
-            f"Keep all formulas, numbers, and GB 50017 symbols intact:\n\n{text[:2400]}"
+            f"Keep all formulas, numbers, question numbers, and GB 50017 symbols intact:\n\n{text[:3000]}"
         )
         messages = build_messages(
             question=prompt,
@@ -381,7 +381,7 @@ class LocalAIHandler(BaseHTTPRequestHandler):
         )
 
         try:
-            for tok in stream_chat_completion(messages, temperature=0.15, max_tokens=1000):
+            for tok in stream_chat_completion(messages, temperature=0.15, max_tokens=1250):
                 self._send_sse_event("token", {"text": tok})
             self._send_sse_event("done", {"llm_online": True})
         except Exception as exc:
