@@ -205,8 +205,27 @@ def extract_text_from_pdf(
 
 
 def _clean_ocr_text(raw: str) -> str:
-    """Normalize form-feeds and excessive blank lines while keeping structure."""
+    """Normalize whitespace and fix common Tesseract misreads in Steel Structures papers."""
     text = raw.replace("\r\n", "\n").replace("\r", "\n").replace("\f", "\n\n")
+    # Common engineering OCR cleanups (conservative, never alters real numbers)
+    replacements = [
+        ("N/mm2", "N/mm²"),
+        ("N/mm?", "N/mm²"),
+        ("mm2", "mm²"),
+        ("cm2", "cm²"),
+        ("cm4", "cm⁴"),
+        ("mm4", "mm⁴"),
+        ("kN*m", "kN·m"),
+        ("kN-m", "kN·m"),
+        ("GB50017", "GB 50017"),
+        ("Q2358", "Q235B"),
+        ("Q3558", "Q355B"),
+        ("Q3458", "Q345B"),
+        ("<=", "≤"),
+        (">=", "≥"),
+    ]
+    for bad, good in replacements:
+        text = text.replace(bad, good)
     lines = [line.rstrip() for line in text.split("\n")]
     out: list[str] = []
     blank_run = 0

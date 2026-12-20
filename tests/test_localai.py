@@ -25,9 +25,13 @@ class TestSteelAIOffline(unittest.TestCase):
 
     def test_bundled_knowledge_indexes_cleanly(self) -> None:
         stats = self.engine.reindex_all(force=True)
-        self.assertGreaterEqual(stats["documents"], 4)
-        self.assertGreaterEqual(stats["chunks"], 25)
+        self.assertGreaterEqual(stats["documents"], 5)
+        self.assertGreaterEqual(stats["chunks"], 32)
         self.assertEqual(stats["errors"], [])
+
+        # Verify Chapter 8 beam-column & S1-S4 exam tables are searchable
+        ch8 = self.engine.search("beam-column in-plane beta_mx Class S4 plastic development", limit=3)
+        self.assertTrue(any("05_chapter8" in h["doc_name"] for h in ch8))
 
     def test_exact_worked_example_retrieval(self) -> None:
         self.engine.reindex_all(force=True)

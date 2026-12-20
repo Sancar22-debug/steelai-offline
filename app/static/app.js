@@ -16,7 +16,9 @@
       lbl_contrast: "Contrast",
       lbl_crop_tb: "Crop Top/Bottom",
       lbl_crop_lr: "Crop Left/Right",
-      btn_run_ocr: "🔍 Extract Text (Offline OCR)",
+      btn_ocr_solve: "⚡ OCR + Solve Now",
+      btn_run_ocr: "🔍 OCR Only",
+      btn_ocr_ru: "🇷🇺 OCR + Translate RU",
       lbl_vision: "Send image directly to Vision AI (SmolVLM)",
       lbl_ocr_text: "Extracted / Pasted Problem Text (editable)",
       btn_clear: "Clear",
@@ -59,7 +61,9 @@
       lbl_contrast: "Контраст",
       lbl_crop_tb: "Обрезка верх/низ",
       lbl_crop_lr: "Обрезка лево/право",
-      btn_run_ocr: "🔍 Распознать текст (OCR)",
+      btn_ocr_solve: "⚡ Распознать и решить",
+      btn_run_ocr: "🔍 Только текст (OCR)",
+      btn_ocr_ru: "🇷🇺 Фото → Перевод RU",
       lbl_vision: "Отправить фото напрямую в Vision ИИ (SmolVLM)",
       lbl_ocr_text: "Распознанный / вставленный текст задачи (можно править)",
       btn_clear: "Очистить",
@@ -304,10 +308,10 @@
   });
 
   // ===== OCR Execution =====
-  $("btn-run-ocr").addEventListener("click", async () => {
-    if (!state.rawImage) return;
-    const btn = $("btn-run-ocr");
-    btn.disabled = true;
+  async function executeOCR() {
+    if (!state.rawImage) return null;
+    const buttons = [$("btn-run-ocr"), $("btn-ocr-and-solve"), $("btn-ocr-and-ru")];
+    buttons.forEach((b) => b && (b.disabled = true));
     $("ocr-meta").textContent = "Running offline Tesseract OCR…";
     try {
       const dataUrl = $("preview-canvas").toDataURL("image/png");
@@ -323,14 +327,34 @@
       const json = await res.json();
       if (!json.ok) {
         $("ocr-meta").textContent = "OCR error: " + (json.error || "failed");
-      } else {
-        $("ocr-text").value = json.text || "";
-        $("ocr-meta").textContent = `OCR done in ${json.duration_ms} ms (lang: ${json.lang_used})`;
+        return null;
       }
+      $("ocr-text").value = json.text || "";
+      $("ocr-meta").textContent = `OCR done in ${json.duration_ms} ms (lang: ${json.lang_used})`;
+      return json.text || "";
     } catch (err) {
       $("ocr-meta").textContent = "OCR request failed: " + err.message;
+      return null;
     } finally {
-      btn.disabled = false;
+      buttons.forEach((b) => b && (b.disabled = false));
+    }
+  }
+
+  $("btn-run-ocr").addEventListener("click", () => executeOCR());
+
+  $("btn-ocr-and-solve").addEventListener("click", async () => {
+    const text = await executeOCR();
+    if (text && text.trim()) {
+      await askAI("");
+    } else if (state.visionReady && $("chk-vision").checked) {
+      await askAI("Solve and explain the engineering problem shown in this image.");
+    }
+  });
+
+  $("btn-ocr-and-ru").addEventListener("click", async () => {
+    const text = await executeOCR();
+    if (text && text.trim()) {
+      await streamTranslation(text, "ru", "Фото → Перевод на русский");
     }
   });
 
