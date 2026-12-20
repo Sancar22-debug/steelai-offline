@@ -143,6 +143,7 @@ if [[ "$SKIP_BUILD" -eq 0 ]]; then
 
   cmake -S "$ROOT_DIR/llama.cpp" -B "$ROOT_DIR/llama.cpp/build" \
     -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_SHARED_LIBS=OFF \
     -DGGML_NATIVE=ON \
     -DLLAMA_CURL=OFF \
     -DLLAMA_BUILD_TESTS=OFF \
@@ -153,6 +154,7 @@ if [[ "$SKIP_BUILD" -eq 0 ]]; then
 
   if [[ -x "$ROOT_DIR/llama.cpp/build/bin/llama-server" ]]; then
     cp -f "$ROOT_DIR/llama.cpp/build/bin/llama-server" "$ROOT_DIR/bin/llama-server"
+    cp -f "$ROOT_DIR/llama.cpp/build/bin/"*.so* "$ROOT_DIR/bin/" 2>/dev/null || true
   elif [[ -x "$ROOT_DIR/llama.cpp/build/llama-server" ]]; then
     cp -f "$ROOT_DIR/llama.cpp/build/llama-server" "$ROOT_DIR/bin/llama-server"
   else

@@ -52,6 +52,7 @@ done
 
 mkdir -p "$ROOT_DIR/data"
 
+export LD_LIBRARY_PATH="$ROOT_DIR/bin:$ROOT_DIR/llama.cpp/build/bin:${LD_LIBRARY_PATH:-}"
 LLAMA_BIN="$ROOT_DIR/bin/llama-server"
 if [[ ! -x "$LLAMA_BIN" ]]; then
   LLAMA_BIN="$(command -v llama-server || true)"
