@@ -28,7 +28,7 @@ Pre-loaded with your **Steel Structures Design (GB 50017-2017)** course pack —
 Open **Swipterm** on your iPhone and run:
 
 ```bash
-git clone <YOUR_GITHUB_REPO_URL> localAI
+git clone https://github.com/Sancar22-debug/steelai-offline.git localAI
 cd localAI
 ./setup.sh
 ./start.sh
@@ -70,7 +70,7 @@ http://localhost:8080
 
 1. Откройте **Swipterm** на iPhone и выполните:
    ```bash
-   git clone <URL_РЕПОЗИТОРИЯ> localAI
+   git clone https://github.com/Sancar22-debug/steelai-offline.git localAI
    cd localAI
    ./setup.sh
    ./start.sh
