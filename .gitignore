@@ -1,0 +1,20 @@
+# Compiled binaries & downloaded LLM weights (fetched by ./setup.sh)
+bin/
+llama.cpp/
+models/
+
+# Runtime SQLite index, logs, PIDs, and user uploads
+data/
+*.log
+*.pid
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db

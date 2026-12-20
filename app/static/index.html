@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SteelAI Offline — OCR + RAG</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">SteelAI <span class="badge">OFFLINE</span></div>
+      <div id="status-line" class="status-line">Checking local engine…</div>
+    </div>
+    <button id="ui-lang-btn" class="lang-toggle" type="button" title="Switch UI Language">RU / EN</button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="scan" data-i18n="tab_scan">📷 Scan &amp; Ask</button>
+    <button class="tab" data-tab="search" data-i18n="tab_search">⚡ Instant Notes</button>
+    <button class="tab" data-tab="data" data-i18n="tab_data">📚 My Data</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: SCAN + OCR + AI CHAT -->
+    <section id="panel-scan" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="photo_title">1. Photo &amp; Offline OCR</h2>
+          <select id="ocr-lang" class="select-sm" aria-label="OCR Language">
+            <option value="eng+rus">OCR: EN + RU</option>
+            <option value="eng">OCR: English</option>
+            <option value="rus">OCR: Русский</option>
+          </select>
+        </div>
+
+        <div class="photo-actions">
+          <label class="btn btn-primary">
+            <span data-i18n="btn_camera">📷 Take Photo</span>
+            <input id="input-camera" type="file" accept="image/*" capture="environment" hidden />
+          </label>
+          <label class="btn btn-secondary">
+            <span data-i18n="btn_library">🖼️ Photo Library</span>
+            <input id="input-library" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+
+        <!-- HTML5 Canvas Image Preprocessor -->
+        <div id="canvas-studio" class="canvas-studio hidden">
+          <div class="canvas-wrap">
+            <canvas id="preview-canvas"></canvas>
+          </div>
+          <div class="tool-row">
+            <button id="btn-rot-l" class="btn-chip" type="button">↺ -90°</button>
+            <button id="btn-rot-r" class="btn-chip" type="button">↻ +90°</button>
+            <select id="filter-mode" class="select-sm">
+              <option value="doc" data-i18n="flt_doc">Auto B&amp;W Doc</option>
+              <option value="contrast" data-i18n="flt_contrast">High Contrast</option>
+              <option value="gray" data-i18n="flt_gray">Grayscale</option>
+              <option value="orig" data-i18n="flt_orig">Original</option>
+            </select>
+            <button id="btn-clear-img" class="btn-chip btn-danger-ghost" type="button">✕</button>
+          </div>
+
+          <div class="sliders">
+            <label class="slider-item">
+              <span data-i18n="lbl_contrast">Contrast</span>
+              <input id="sl-contrast" type="range" min="60" max="220" value="135" />
+            </label>
+            <label class="slider-item">
+              <span data-i18n="lbl_crop_tb">Crop Top/Bottom</span>
+              <input id="sl-crop-tb" type="range" min="0" max="35" value="0" />
+            </label>
+            <label class="slider-item">
+              <span data-i18n="lbl_crop_lr">Crop Left/Right</span>
+              <input id="sl-crop-lr" type="range" min="0" max="35" value="0" />
+            </label>
+          </div>
+
+          <div class="tool-row">
+            <button id="btn-run-ocr" class="btn btn-accent full" type="button" data-i18n="btn_run_ocr">
+              🔍 Extract Text (Offline OCR)
+            </button>
+          </div>
+          <label id="vision-opt" class="checkbox-row hidden">
+            <input id="chk-vision" type="checkbox" />
+            <span data-i18n="lbl_vision">Send image directly to Vision AI (SmolVLM)</span>
+          </label>
+        </div>
+
+        <!-- Editable OCR Text -->
+        <div class="ocr-box">
+          <div class="ocr-bar">
+            <span class="label-sm" data-i18n="lbl_ocr_text">Extracted / Pasted Problem Text (editable)</span>
+            <div class="mini-actions">
+              <button id="btn-ocr-ru" class="btn-mini" type="button">→ RU</button>
+              <button id="btn-ocr-en" class="btn-mini" type="button">→ EN</button>
+              <button id="btn-ocr-clear" class="btn-mini" type="button" data-i18n="btn_clear">Clear</button>
+            </div>
+          </div>
+          <textarea
+            id="ocr-text"
+            rows="4"
+            placeholder="Take a photo or paste any Steel Structures problem / question here…"
+            data-i18n-ph="ph_ocr"
+          ></textarea>
+          <div id="ocr-meta" class="meta-line"></div>
+        </div>
+      </div>
+
+      <!-- AI Settings & Chat -->
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="ai_title">2. Offline AI Tutor (GB 50017 + RU/EN)</h2>
+          <button id="btn-new-chat" class="btn-mini" type="button" data-i18n="btn_new_chat">New Chat</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="segmented" id="ans-lang-group">
+            <button type="button" class="seg active" data-val="en">EN</button>
+            <button type="button" class="seg" data-val="ru">Русский</button>
+            <button type="button" class="seg" data-val="bilingual">EN + RU</button>
+          </div>
+          <label class="checkbox-row compact">
+            <input id="chk-rag" type="checkbox" checked />
+            <span data-i18n="lbl_use_rag">Use Study Notes (RAG)</span>
+          </label>
+        </div>
+
+        <div class="mode-chips" id="task-mode-group">
+          <button type="button" class="chip active" data-val="solve" data-i18n="mode_solve">🧮 Solve Step-by-Step</button>
+          <button type="button" class="chip" data-val="explain" data-i18n="mode_explain">💡 Explain Simply</button>
+          <button type="button" class="chip" data-val="formulas" data-i18n="mode_formulas">📐 Formulas Only</button>
+          <button type="button" class="chip" data-val="translate_ru" data-i18n="mode_tr_ru">🇷🇺 Translate → RU</button>
+        </div>
+
+        <div id="chat-thread" class="chat-thread">
+          <div class="empty-chat" data-i18n="empty_chat">
+            Snap a textbook problem or ask anything about Steel Structures (English or Russian). All bundled notes, Examples 5-1 to 8-3, and GB 50017 tables are searched offline automatically.
+          </div>
+        </div>
+
+        <form id="ask-form" class="composer">
+          <textarea
+            id="question-input"
+            rows="2"
+            placeholder="Ask a question or follow-up (EN or Русский)…"
+            data-i18n-ph="ph_question"
+          ></textarea>
+          <button id="btn-send" class="btn btn-primary" type="submit" data-i18n="btn_ask">Ask AI</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: INSTANT OFFLINE SEARCH / FORMULAS -->
+    <section id="panel-search" class="panel">
+      <div class="card">
+        <h2 data-i18n="search_title">Instant Offline Study Search (&lt;10 ms)</h2>
+        <p class="subtext" data-i18n="search_sub">
+          Works in English and Russian — searches Thinking Questions, Worked Examples 5-1 to 8-3, GB 50017 Tables, and Glossary immediately without waiting for the LLM.
+        </p>
+        <div class="search-bar">
+          <input
+            id="instant-search-input"
+            type="search"
+            placeholder="e.g. Example 7-2, fillet weld, балка устойчивость, Q355, φb…"
+            data-i18n-ph="ph_search"
+          />
+          <button id="btn-instant-search" class="btn btn-primary" type="button" data-i18n="btn_search">Search</button>
+        </div>
+        <div class="mode-chips quick-topics">
+          <button type="button" class="chip topic-btn" data-q="Example 5-1 5-2 5-4 weld">Welds (Ch.5)</button>
+          <button type="button" class="chip topic-btn" data-q="high-strength bolt friction bearing 5-6 5-7">Bolts (Ch.5)</button>
+          <button type="button" class="chip topic-btn" data-q="column stability slenderness lattice 6-3 6-8">Columns (Ch.6)</button>
+          <button type="button" class="chip topic-btn" data-q="beam global stability φb stiffener 7-1 7-2">Beams (Ch.7)</button>
+          <button type="button" class="chip topic-btn" data-q="beam-column in-plane out-of-plane 8-2 8-3">Beam-Columns (Ch.8)</button>
+          <button type="button" class="chip topic-btn" data-q="Q235 Q355 ffw pretension table GB 50017">GB 50017 Tables</button>
+          <button type="button" class="chip topic-btn" data-q="Русский полка стенка гибкость шов">RU Glossary</button>
+        </div>
+        <div id="search-results" class="search-results"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KNOWLEDGE BASE & DEVICE STATUS -->
+    <section id="panel-data" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="kb_title">Custom Knowledge Base (Local RAG)</h2>
+          <button id="btn-reindex" class="btn-mini" type="button" data-i18n="btn_reindex">↻ Re-index</button>
+        </div>
+
+        <div class="upload-row">
+          <label class="btn btn-primary full">
+            <span data-i18n="btn_upload">➕ Upload PDF / TXT / MD / CSV / JSON / Photo</span>
+            <input id="input-upload" type="file" accept=".pdf,.txt,.md,.csv,.json,image/*" multiple hidden />
+          </label>
+        </div>
+        <div id="upload-status" class="meta-line"></div>
+
+        <label class="checkbox-row" style="margin-top: 10px;">
+          <input id="chk-iphone-dirs" type="checkbox" checked />
+          <span data-i18n="lbl_iphone_dirs">Auto-index Swipterm folders (/home/iphone/files/{courses,notes,inbox})</span>
+        </label>
+
+        <h3 class="section-sub" data-i18n="lbl_indexed_docs">Indexed Documents</h3>
+        <div id="doc-list" class="doc-list"></div>
+
+        <h3 class="section-sub" data-i18n="lbl_bundled_pdfs">Original Reference PDFs</h3>
+        <div id="pdf-list" class="doc-list"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="sys_title">Device &amp; Swipterm Health</h2>
+        <div id="sys-stats" class="sys-stats">Loading…</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

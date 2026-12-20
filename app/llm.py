@@ -1,0 +1,228 @@
+"""Zero-dependency HTTP streaming client for local llama-server (text + optional vision)."""
+
+from __future__ import annotations
+
+import json
+import urllib.error
+import urllib.request
+from typing import Any, Iterator
+
+from . import config
+
+# Bypass any system HTTP_PROXY for localhost llama-server requests
+_LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def check_llm_health(timeout: float = 1.5) -> dict[str, Any]:
+    """Check if local llama-server is running and inspect active model metadata."""
+    status: dict[str, Any] = {
+        "online": False,
+        "url": config.LLM_BASE_URL,
+        "mode": config.LLM_MODE,
+        "profile": config.LLM_PROFILE,
+        "model_name": "",
+        "vision_ready": config.LLM_MODE == "vision",
+    }
+    try:
+        req = urllib.request.Request(f"{config.LLM_BASE_URL}/health", method="GET")
+        with _LOCAL_OPENER.open(req, timeout=timeout) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore") or "{}")
+                status["online"] = data.get("status", "ok") in {"ok", "no slot available"}
+    except Exception:
+        return status
+
+    # Try fetching active model ID from /v1/models
+    try:
+        req = urllib.request.Request(f"{config.LLM_BASE_URL}/v1/models", method="GET")
+        with _LOCAL_OPENER.open(req, timeout=timeout) as resp:
+            if resp.status == 200:
+                mdata = json.loads(resp.read().decode("utf-8", errors="ignore") or "{}")
+                models = mdata.get("data") or []
+                if models and isinstance(models[0], dict):
+                    model_id = str(models[0].get("id", ""))
+                    status["model_name"] = model_id
+                    if "smolvlm" in model_id.lower() or "vl" in model_id.lower():
+                        status["vision_ready"] = True
+    except Exception:
+        pass
+    return status
+
+
+def build_system_prompt(answer_lang: str = "en", task_mode: str = "solve") -> str:
+    """Build concise, high-precision system instructions optimized for 1.5B–3B local LLMs."""
+    lang_rules = {
+        "en": "Respond in clear, concise English.",
+        "ru": (
+            "Отвечай на понятном, грамотном русском языке (используй точные строительные термины: "
+            "полка, стенка, угловой шов, гибкость, общая устойчивость, ребро жёсткости, прогиб). "
+            "Все формулы и обозначения GB 50017 (f, fv, ffw, φ, φb, λ, γx, Mx, Wx) сохраняй как в стандарте."
+        ),
+        "bilingual": (
+            "Respond in BILINGUAL format: first give a concise, structured English answer, "
+            "then add a section '--- 🇷🇺 Объяснение на русском ---' with a clear Russian explanation "
+            "and translated key terms so a Russian-speaking student can understand every step."
+        ),
+    }
+    mode_rules = {
+        "solve": (
+            "Solve step-by-step: (1) Given data & code constants, (2) Formula(s), "
+            "(3) Substitution & calculation, (4) Final pass/fail check (OK / NOT OK)."
+        ),
+        "explain": "Explain clearly and simply for an exam, using bullet points and key definitions.",
+        "formulas": "Give only the exact required formulas, symbol meanings, and code limits concisely.",
+        "translate_ru": (
+            "Translate the provided technical text/problem accurately into natural Russian. "
+            "Preserve all numbers, units, and GB 50017 engineering symbols."
+        ),
+        "translate_en": (
+            "Translate the provided technical text/problem accurately into clear English. "
+            "Preserve all numbers, units, and GB 50017 engineering symbols."
+        ),
+        "chat": "Answer directly, concisely, and accurately.",
+    }
+
+    return (
+        "You are an offline Steel Structures & Civil Engineering AI study assistant "
+        "(aligned with GB 50017-2017 and 'Basic Principles of Steel Structures Design' by Zhao Bida et al.). "
+        "Ground your answers strictly in the provided Reference Context when relevant; never invent fake code values. "
+        "If OCR text has small typos in symbols (like 'o' instead of 'σ' or 't' instead of 'τ'), silently infer the real formula. "
+        f"{mode_rules.get(task_mode, mode_rules['solve'])} "
+        f"{lang_rules.get(answer_lang, lang_rules['en'])}"
+    )
+
+
+def build_messages(
+    question: str,
+    ocr_text: str,
+    sources: list[dict[str, Any]],
+    history: list[dict[str, str]],
+    answer_lang: str = "en",
+    task_mode: str = "solve",
+    image_b64: str | None = None,
+    vision_enabled: bool = False,
+) -> list[dict[str, Any]]:
+    """Assemble compact messages that fit comfortably inside a 3072-token context window."""
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": build_system_prompt(answer_lang, task_mode)}
+    ]
+
+    # Keep only the last 4 chat turns so RAM/KV-cache stays tiny on 3 GB Swipterm VM
+    for turn in (history or [])[-4:]:
+        role = turn.get("role", "")
+        content = str(turn.get("content", "")).strip()
+        if role in {"user", "assistant"} and content:
+            messages.append({"role": role, "content": content[:900]})
+
+    # Build compact RAG context block (capped to ~2200 chars to protect 3072-token ctx)
+    ctx_parts: list[str] = []
+    total_ctx = 0
+    for idx, src in enumerate(sources[:4], start=1):
+        snippet = src["content"].strip()
+        remaining = 2200 - total_ctx
+        if remaining < 120:
+            break
+        if len(snippet) > remaining:
+            snippet = snippet[:remaining] + "..."
+        header = f"[Source {idx}: {src['doc_name']} — {src['heading']}]"
+        ctx_parts.append(f"{header}\n{snippet}")
+        total_ctx += len(snippet)
+
+    user_sections: list[str] = []
+    if ctx_parts:
+        user_sections.append("=== REFERENCE CONTEXT (LOCAL KNOWLEDGE BASE) ===\n" + "\n\n".join(ctx_parts))
+    if ocr_text.strip():
+        user_sections.append("=== EXTRACTED PHOTO OCR TEXT ===\n" + ocr_text.strip()[:1600])
+    if question.strip():
+        user_sections.append("=== USER QUESTION ===\n" + question.strip())
+    elif ocr_text.strip():
+        user_sections.append("=== USER QUESTION ===\nSolve or explain the problem shown in the extracted OCR text above.")
+
+    combined_text = "\n\n".join(user_sections)
+
+    if vision_enabled and image_b64:
+        data_uri = image_b64 if image_b64.startswith("data:") else f"data:image/jpeg;base64,{image_b64}"
+        messages.append(
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": combined_text},
+                    {"type": "image_url", "image_url": {"url": data_uri}},
+                ],
+            }
+        )
+    else:
+        messages.append({"role": "user", "content": combined_text})
+
+    return messages
+
+
+def stream_chat_completion(
+    messages: list[dict[str, Any]],
+    temperature: float = 0.25,
+    max_tokens: int = 900,
+) -> Iterator[str]:
+    """Stream text delta tokens from local llama-server OpenAI-compatible API."""
+    payload = json.dumps(
+        {
+            "model": "local-model",
+            "messages": messages,
+            "temperature": temperature,
+            "top_p": 0.9,
+            "max_tokens": max_tokens,
+            "stream": True,
+        }
+    ).encode("utf-8")
+
+    req = urllib.request.Request(
+        f"{config.LLM_BASE_URL}/v1/chat/completions",
+        data=payload,
+        headers={"Content-Type": "application/json", "Accept": "text/event-stream"},
+        method="POST",
+    )
+
+    with _LOCAL_OPENER.open(req, timeout=180) as resp:
+        for raw_line in resp:
+            line = raw_line.decode("utf-8", errors="ignore").strip()
+            if not line or not line.startswith("data:"):
+                continue
+            data_str = line[5:].strip()
+            if data_str == "[DONE]":
+                break
+            try:
+                obj = json.loads(data_str)
+            except json.JSONDecodeError:
+                continue
+            choices = obj.get("choices") or []
+            if not choices:
+                continue
+            delta = choices[0].get("delta") or {}
+            token = delta.get("content")
+            if token:
+                yield str(token)
+
+
+def format_offline_rag_fallback(sources: list[dict[str, Any]], answer_lang: str) -> str:
+    """Graceful fallback message when llama-server is not running yet."""
+    if answer_lang == "ru":
+        header = (
+            "⚠️ **Локальная LLM (`llama-server`) сейчас не запущена.**\n"
+            "Запустите `./start.sh` в Swipterm для полных AI-ответов и перевода.\n\n"
+            "Пока что вот наиболее подходящие выдержки из локальной базы знаний:\n\n"
+        )
+    else:
+        header = (
+            "⚠️ **Local LLM (`llama-server`) is currently offline.**\n"
+            "Run `./start.sh` inside Swipterm to enable full AI reasoning & translation.\n\n"
+            "Meanwhile, here are the top matching sections from your offline knowledge base:\n\n"
+        )
+    if not sources:
+        return header + ("Совпадений в базе знаний не найдено." if answer_lang == "ru" else "No matching notes found in the local knowledge base.")
+
+    parts = [header]
+    for i, s in enumerate(sources[:3], start=1):
+        snippet = s["content"].strip()
+        if len(snippet) > 650:
+            snippet = snippet[:650] + "..."
+        parts.append(f"**{i}. {s['heading']}** _({s['doc_name']})_\n{snippet}\n")
+    return "\n".join(parts)
