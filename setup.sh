@@ -117,9 +117,16 @@ if [[ "$SKIP_DEPS" -eq 0 ]]; then
   else
     echo "[!] Unsupported package manager. Please install: tesseract (+eng/rus), poppler-utils, cmake, g++, git, curl."
   fi
+  # Ensure eng + rus OCR packs exist even if distro repo lacked them
+  if ! tesseract --list-langs 2>/dev/null | grep -qx "eng" || ! tesseract --list-langs 2>/dev/null | grep -qx "rus"; then
+    echo "    Downloading local eng + rus Tesseract packs into data/tessdata/..."
+    mkdir -p "$ROOT_DIR/data/tessdata"
+    curl -fL -C - --retry 3 -o "$ROOT_DIR/data/tessdata/eng.traineddata" \
+      "https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata"
+    curl -fL -C - --retry 3 -o "$ROOT_DIR/data/tessdata/rus.traineddata" \
+      "https://github.com/tesseract-ocr/tessdata_fast/raw/main/rus.traineddata"
+  fi
 fi
-
-# 2. Build llama-server from llama.cpp with RAM-safe job count
 mkdir -p "$ROOT_DIR/bin" "$ROOT_DIR/models" "$ROOT_DIR/data/uploads"
 
 if [[ "$SKIP_BUILD" -eq 0 ]]; then
@@ -146,6 +153,7 @@ if [[ "$SKIP_BUILD" -eq 0 ]]; then
     -DBUILD_SHARED_LIBS=OFF \
     -DGGML_NATIVE=ON \
     -DLLAMA_CURL=OFF \
+    -DLLAMA_OPENSSL=OFF \
     -DLLAMA_BUILD_TESTS=OFF \
     -DLLAMA_BUILD_EXAMPLES=OFF \
     -DLLAMA_BUILD_SERVER=ON
