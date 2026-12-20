@@ -366,11 +366,18 @@ class LocalAIHandler(BaseHTTPRequestHandler):
 
         mode = "translate_ru" if target_lang == "ru" else "translate_en"
         lang_key = "ru" if target_lang == "ru" else "en"
-        prompt = (
-            f"Translate this Steel Structures text accurately into "
-            f"{'Russian (Русский)' if target_lang == 'ru' else 'English'}. "
-            f"Keep all formulas, numbers, question numbers, and GB 50017 symbols intact:\n\n{text[:3000]}"
-        )
+        if target_lang == "ru":
+            prompt = (
+                "Переведи следующий текст по стальным конструкциям на русский язык "
+                "(сохрани все формулы, числа, единицы и обозначения GB 50017):\n\n"
+                f"{text[:3000]}"
+            )
+        else:
+            prompt = (
+                "Translate this Steel Structures text accurately into English "
+                "(keep all formulas, numbers, units, and GB 50017 symbols intact):\n\n"
+                f"{text[:3000]}"
+            )
         messages = build_messages(
             question=prompt,
             ocr_text="",

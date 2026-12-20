@@ -50,18 +50,49 @@ def check_llm_health(timeout: float = 1.5) -> dict[str, Any]:
 
 
 def build_system_prompt(answer_lang: str = "en", task_mode: str = "solve") -> str:
-    """Build concise, high-precision system instructions optimized for 1.5B–3B local LLMs."""
+    """Build concise, high-precision system instructions optimized for 1.5B local LLMs."""
+    if task_mode == "translate_ru":
+        return (
+            "Ты — профессиональный переводчик по строительству и стальным конструкциям (GB 50017). "
+            "Переводи исходный текст строго НА РУССКИЙ ЯЗЫК. "
+            "Не оставляй английские предложения — пиши только качественный перевод на русском языке, "
+            "сохраняя все числа, единицы измерения, номера вопросов и формулы (f, fv, ffw, φ, φb, λ, γx, Mx, Wx). "
+            "Правильные термины: flange = полка, web = стенка, beam = балка, column = колонна, "
+            "lateral bracing = боковое раскрепление, global stability = общая устойчивость, "
+            "fillet weld = угловой шов, butt/groove weld = стыковой шов, slenderness ratio = гибкость, "
+            "stiffener = ребро жёсткости, deflection = прогиб."
+        )
+    if task_mode == "translate_en":
+        return (
+            "You are a professional Civil & Steel Structures technical translator (GB 50017). "
+            "Translate the provided text strictly into clear, natural ENGLISH. "
+            "Output ONLY the English translation, keeping all numbers, units, question numbers, and formulas intact."
+        )
+
+    if answer_lang == "ru":
+        mode_ru = {
+            "solve": "Решай пошагово: (1) Дано и расчётные значения GB 50017, (2) Формула, (3) Подстановка и расчёт, (4) Вывод (OK / НЕ OK).",
+            "explain": "Объясняй просто, понятно и структурировано (списком) для экзамена.",
+            "formulas": "Дай только точные формулы GB 50017, расшифровку символов и предельные значения.",
+            "chat": "Отвечай точно, кратко и понятно.",
+        }
+        return (
+            "Ты — офлайн ИИ-преподаватель по стальным конструкциям (учебник 'Basic Principles of Steel Structures Design' "
+            "Zhao Bida и др., стандарт GB 50017-2017). "
+            "ВСЕГДА отвечай строго НА РУССКОМ ЯЗЫКЕ, используя правильные строительные термины "
+            "(полка, стенка, угловой шов, гибкость, общая устойчивость, ребро жёсткости, прогиб). "
+            "Опирайся на приведённый контекст (Reference Context), не выдумывай табличные значения. "
+            "Если на фото листа A4 несколько пронумерованных вопросов, ответь на КАЖДЫЙ вопрос по порядку. "
+            "В конце укажи строку 'Источник:' с названием раздела из контекста. "
+            f"{mode_ru.get(task_mode, mode_ru['solve'])}"
+        )
+
     lang_rules = {
         "en": "Respond in clear, concise English.",
-        "ru": (
-            "Отвечай на понятном, грамотном русском языке (используй точные строительные термины: "
-            "полка, стенка, угловой шов, гибкость, общая устойчивость, ребро жёсткости, прогиб). "
-            "Все формулы и обозначения GB 50017 (f, fv, ffw, φ, φb, λ, γx, Mx, Wx) сохраняй как в стандарте."
-        ),
         "bilingual": (
-            "Respond in BILINGUAL format: first give a concise, structured English answer, "
-            "then add a section '--- 🇷🇺 Объяснение на русском ---' with a clear Russian explanation "
-            "and translated key terms so a Russian-speaking student can understand every step."
+            "Respond in BILINGUAL format: first give a concise English answer, "
+            "then add a section '--- 🇷🇺 На русском ---' with a clear Russian translation/explanation "
+            "using proper Russian engineering terms."
         ),
     }
     mode_rules = {
@@ -71,14 +102,6 @@ def build_system_prompt(answer_lang: str = "en", task_mode: str = "solve") -> st
         ),
         "explain": "Explain clearly and simply for an exam, using bullet points and key definitions.",
         "formulas": "Give only the exact required formulas, symbol meanings, and code limits concisely.",
-        "translate_ru": (
-            "Translate the provided technical text/problem accurately into natural Russian. "
-            "Preserve all numbers, units, and GB 50017 engineering symbols."
-        ),
-        "translate_en": (
-            "Translate the provided technical text/problem accurately into clear English. "
-            "Preserve all numbers, units, and GB 50017 engineering symbols."
-        ),
         "chat": "Answer directly, concisely, and accurately.",
     }
 
@@ -138,17 +161,32 @@ def build_messages(
         ctx_parts.append(f"{header}\n{snippet}")
         total_ctx += len(snippet)
 
+    # Pure translation mode: keep prompt ultra-clean so 1.5B models never drift back into English
+    if task_mode in {"translate_ru", "translate_en"}:
+        messages.append({"role": "user", "content": question.strip() or ocr_text.strip()[:ocr_char_budget]})
+        return messages
+
     user_sections: list[str] = []
-    if ctx_parts:
-        user_sections.append("=== REFERENCE CONTEXT (LOCAL KNOWLEDGE BASE) ===\n" + "\n\n".join(ctx_parts))
-    if ocr_text.strip():
-        user_sections.append("=== EXTRACTED A4 PHOTO OCR TEXT ===\n" + ocr_text.strip()[:ocr_char_budget])
-    if question.strip():
-        user_sections.append("=== USER QUESTION ===\n" + question.strip())
-    elif ocr_text.strip():
-        user_sections.append(
-            "=== USER QUESTION ===\nSolve and answer all questions shown in the extracted A4 page text above clearly in order."
-        )
+    if answer_lang == "ru":
+        if ctx_parts:
+            user_sections.append("=== СПРАВОЧНЫЕ МАТЕРИАЛЫ (GB 50017 / УЧЕБНИК) ===\n" + "\n\n".join(ctx_parts))
+        if ocr_text.strip():
+            user_sections.append("=== РАСПОЗНАННЫЙ ТЕКСТ С ФОТО A4 ===\n" + ocr_text.strip()[:ocr_char_budget])
+        if question.strip():
+            user_sections.append("=== ВОПРОС ПОЛЬЗОВАТЕЛЯ ===\n" + question.strip())
+        elif ocr_text.strip():
+            user_sections.append("=== ВОПРОС ПОЛЬЗОВАТЕЛЯ ===\nРеши и подробно объясни на русском языке все вопросы с листа A4 выше по порядку.")
+    else:
+        if ctx_parts:
+            user_sections.append("=== REFERENCE CONTEXT (LOCAL KNOWLEDGE BASE) ===\n" + "\n\n".join(ctx_parts))
+        if ocr_text.strip():
+            user_sections.append("=== EXTRACTED A4 PHOTO OCR TEXT ===\n" + ocr_text.strip()[:ocr_char_budget])
+        if question.strip():
+            user_sections.append("=== USER QUESTION ===\n" + question.strip())
+        elif ocr_text.strip():
+            user_sections.append(
+                "=== USER QUESTION ===\nSolve and answer all questions shown in the extracted A4 page text above clearly in order."
+            )
 
     combined_text = "\n\n".join(user_sections)
 
